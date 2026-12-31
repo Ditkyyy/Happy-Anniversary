@@ -1,0 +1,4410 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --page-bg: #fffdf9;
+    --text: #4d4643;
+    --muted: #8d8580;
+    --accent: #d9a6a6;
+    --accent-dark: #b97979;
+    --shadow: 0 24px 60px rgba(90, 70, 60, 0.12);
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    background: #f3eee8;
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow-x: hidden;
+}
+
+button {
+    font: inherit;
+}
+
+.app {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 32px;
+}
+
+.book-page {
+    position: absolute;
+    inset: 32px;
+    width: min(1100px, calc(100% - 64px));
+    min-height: min(760px, calc(100vh - 100px));
+    margin: auto;
+    padding: clamp(32px, 6vw, 80px);
+    background: var(--page-bg);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(28px) scale(0.985);
+    transition:
+        opacity 420ms ease,
+        transform 420ms ease,
+        visibility 420ms ease;
+}
+
+.book-page.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0) scale(1);
+}
+
+.book-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(180, 150, 130, 0.08),
+            transparent 5%,
+            transparent 95%,
+            rgba(180, 150, 130, 0.06)
+        );
+}
+
+.page-placeholder {
+    position: relative;
+    z-index: 1;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+}
+
+.page-placeholder h1,
+.page-placeholder h2,
+.page-placeholder p {
+    margin: 0;
+}
+
+.page-placeholder h1 {
+    font-size: clamp(42px, 8vw, 86px);
+    letter-spacing: 0.08em;
+    font-weight: 500;
+}
+
+.page-placeholder h2 {
+    font-size: clamp(32px, 5vw, 58px);
+    font-weight: 500;
+}
+
+.page-placeholder p {
+    color: var(--muted);
+    font-size: clamp(16px, 2vw, 20px);
+}
+
+.page-number {
+    color: var(--accent-dark);
+    font-size: 13px;
+    letter-spacing: 0.25em;
+}
+
+button {
+    margin-top: 18px;
+    border: 1px solid rgba(185, 121, 121, 0.45);
+    background: transparent;
+    color: var(--text);
+    padding: 12px 26px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        background 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+button:hover {
+    background: var(--accent);
+    color: white;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.page-indicator {
+    position: fixed;
+    right: 24px;
+    bottom: 20px;
+    z-index: 20;
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+}
+
+@media (max-width: 700px) {
+    .app {
+        padding: 14px;
+    }
+
+    .book-page {
+        inset: 14px;
+        width: calc(100% - 28px);
+        min-height: calc(100vh - 50px);
+        padding: 28px 22px;
+    }
+
+    .page-indicator {
+        right: 14px;
+        bottom: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-page,
+    button {
+        transition: none;
+    }
+}
+
+/* =========================
+   GLOBAL MUSIC CONTROL
+   Phase 2
+   ========================= */
+
+.music-control {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.music-toggle,
+.mute-button {
+    margin: 0;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 253, 249, 0.94);
+    border: 1px solid rgba(185, 121, 121, 0.35);
+    box-shadow: 0 8px 22px rgba(90, 70, 60, 0.10);
+}
+
+.music-toggle:hover,
+.mute-button:hover {
+    background: var(--accent);
+    color: white;
+}
+
+.music-toggle.is-playing {
+    background: var(--accent);
+    color: white;
+}
+
+.volume-panel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(8px);
+    transition:
+        width 220ms ease,
+        opacity 220ms ease,
+        transform 220ms ease;
+}
+
+.music-control:hover .volume-panel,
+.music-control:focus-within .volume-panel {
+    width: 145px;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.volume-panel input[type="range"] {
+    width: 90px;
+    accent-color: var(--accent-dark);
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .music-control {
+        top: 12px;
+        right: 14px;
+    }
+
+    .music-toggle,
+    .mute-button {
+        width: 38px;
+        height: 38px;
+    }
+
+    .music-control:hover .volume-panel,
+    .music-control:focus-within .volume-panel {
+        width: 120px;
+    }
+
+    .volume-panel input[type="range"] {
+        width: 70px;
+    }
+}
+
+/* =========================
+   PHASE 3 — WELCOME / BOOK COVER
+   ========================= */
+
+.book-page-cover {
+    background: #f8f3ec;
+    padding: 0;
+    display: grid;
+    place-items: center;
+}
+
+.book-page-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(232, 220, 207, 0.20), transparent 30%),
+        radial-gradient(circle at 82% 78%, rgba(232, 220, 207, 0.16), transparent 32%);
+}
+
+.cover-wrap {
+    position: relative;
+    z-index: 2;
+    width: min(430px, 78vw);
+    perspective: 1200px;
+}
+
+.book-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 0.72;
+    padding: 12px;
+    border-radius: 7px 13px 13px 7px;
+    background: linear-gradient(135deg, #e9ded1, #f2e9df 48%, #e5d8ca);
+    box-shadow:
+        14px 18px 40px rgba(126, 105, 88, 0.14),
+        inset 2px 0 0 rgba(255, 255, 255, 0.60);
+    cursor: pointer;
+    transform: rotateY(0deg) translateY(0);
+    transition:
+        transform 420ms ease,
+        box-shadow 420ms ease;
+}
+
+.book-cover:hover {
+    transform: rotateY(-2deg) translateY(-5px);
+    box-shadow:
+        18px 24px 48px rgba(126, 105, 88, 0.17),
+        inset 2px 0 0 rgba(255, 255, 255, 0.70);
+}
+
+.book-cover:active {
+    transform: rotateY(-1deg) translateY(-1px);
+}
+
+.cover-inner {
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(184, 157, 133, 0.34);
+    border-radius: 4px 9px 9px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    background:
+        linear-gradient(rgba(255, 253, 249, 0.36), rgba(255, 253, 249, 0.36)),
+        #f5eee6;
+}
+
+.cover-small {
+    color: #aa9685;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.30em;
+}
+
+.cover-inner h1 {
+    margin: 22px 0 12px;
+    color: #9f8977;
+    font-size: clamp(36px, 6vw, 62px);
+    font-weight: 500;
+    letter-spacing: 0.10em;
+    line-height: 1.05;
+}
+
+.cover-line {
+    width: 76px;
+    height: 1px;
+    background: #d5c2b0;
+}
+
+.cover-inner p {
+    margin: 17px 0 0;
+    color: #aa9a8c;
+    font-size: 15px;
+    font-style: italic;
+}
+
+.cover-heart {
+    margin-top: 25px;
+    color: #d9b8b6;
+    font-size: 31px;
+    line-height: 1;
+}
+
+.password-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(248, 243, 236, 0.78);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 260ms ease,
+        visibility 260ms ease;
+}
+
+.password-modal.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.password-card {
+    position: relative;
+    width: min(390px, 100%);
+    padding: 40px 34px 34px;
+    text-align: center;
+    background: #fffdf9;
+    border: 1px solid rgba(185, 157, 133, 0.24);
+    border-radius: 10px;
+    box-shadow: 0 24px 60px rgba(112, 91, 75, 0.14);
+    transform: translateY(12px) scale(0.98);
+    transition: transform 260ms ease;
+}
+
+.password-modal.is-visible .password-card {
+    transform: translateY(0) scale(1);
+}
+
+.password-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    color: #b2a398;
+    background: transparent;
+    box-shadow: none;
+    font-size: 24px;
+}
+
+.password-close:hover {
+    color: #9d8877;
+    background: transparent;
+    transform: none;
+}
+
+.password-label {
+    color: #b19d8b;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.26em;
+}
+
+.password-card h2 {
+    margin: 13px 0 8px;
+    color: #806f61;
+    font-size: 28px;
+    font-weight: 500;
+}
+
+.password-card > p {
+    margin: 0 0 20px;
+    color: #a29387;
+    font-size: 15px;
+}
+
+#password-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#book-password {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dfd1c3;
+    border-radius: 7px;
+    outline: none;
+    background: #fcf8f3;
+    color: #65584f;
+    font: inherit;
+    text-align: center;
+}
+
+#book-password:focus {
+    border-color: #cdb6a3;
+    box-shadow: 0 0 0 3px rgba(217, 184, 182, 0.13);
+}
+
+.open-book-button {
+    margin: 0;
+    border-color: #d7c1af;
+    background: #eee2d6;
+    color: #79695d;
+}
+
+.open-book-button:hover {
+    background: #dfcdbb;
+    color: #68594f;
+}
+
+.password-message {
+    min-height: 20px;
+    margin: 13px 0 0 !important;
+    color: #b48a87 !important;
+    font-size: 13px !important;
+}
+
+.password-card.is-error {
+    animation: password-shake 300ms ease;
+}
+
+@keyframes password-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+
+.book-opening {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: #f8f3ec;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.book-opening.is-opening {
+    opacity: 1;
+    visibility: visible;
+}
+
+.opening-book {
+    position: relative;
+    width: min(780px, 88vw);
+    height: min(520px, 62vw);
+    perspective: 1200px;
+}
+
+.opening-page {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background: #fffaf4;
+    box-shadow: 0 15px 40px rgba(126, 105, 88, 0.12);
+}
+
+.opening-left {
+    left: 0;
+    transform-origin: right center;
+    border-radius: 8px 0 0 8px;
+    animation: open-left 900ms cubic-bezier(.72, .01, .24, 1) forwards;
+}
+
+.opening-right {
+    right: 0;
+    transform-origin: left center;
+    border-radius: 0 8px 8px 0;
+    animation: open-right 900ms cubic-bezier(.72, .01, .24, 1) forwards;
+}
+
+@keyframes open-left {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(-178deg); }
+}
+
+@keyframes open-right {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(178deg); }
+}
+
+.book-page-cover.is-leaving .book-cover {
+    animation: cover-exit 700ms ease forwards;
+}
+
+@keyframes cover-exit {
+    to {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+@media (max-width: 700px) {
+    .cover-wrap {
+        width: min(340px, 82vw);
+    }
+
+    .cover-inner h1 {
+        font-size: clamp(31px, 9vw, 46px);
+    }
+
+    .password-card {
+        padding: 36px 22px 26px;
+    }
+
+    .opening-book {
+        height: 55vw;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-cover,
+    .password-modal,
+    .password-card,
+    .opening-left,
+    .opening-right {
+        transition: none;
+        animation-duration: 1ms;
+    }
+}
+
+/* =========================
+   PHASE 3 — 3D BOOK REVISION
+   Closed book: close oblique perspective, readable cover.
+   Open book: flat spread with the active content page in focus.
+   ========================= */
+
+.book-page-cover {
+    perspective: 1800px;
+    background:
+        radial-gradient(circle at 50% 44%, rgba(255,255,255,.78), transparent 52%),
+        #f5f0ea;
+}
+
+.cover-wrap {
+    width: min(500px, 58vw);
+    perspective: 1800px;
+}
+
+.book-scene {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 0.72;
+    transform-style: preserve-3d;
+    transform: rotateX(10deg) rotateZ(-5deg) rotateY(-4deg) translateY(0);
+    transition: transform 650ms cubic-bezier(.2,.7,.2,1);
+}
+
+.book-scene::before {
+    content: "";
+    position: absolute;
+    left: 5%;
+    right: -5%;
+    bottom: -13%;
+    height: 24%;
+    border-radius: 50%;
+    background: rgba(93, 76, 63, .18);
+    filter: blur(26px);
+    transform: translateZ(-55px);
+}
+
+.book-scene:hover {
+    transform: rotateX(9deg) rotateZ(-5deg) rotateY(-6deg) translateY(-2px) scale(1.012);
+}
+
+.book-cover {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border-radius: 8px 15px 15px 8px;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transform: translateZ(18px);
+    transition: transform 500ms cubic-bezier(.2,.7,.2,1);
+    outline: none;
+}
+
+.book-cover:hover { transform: translateZ(25px); box-shadow: none; }
+.book-cover:active { transform: translateZ(19px); }
+
+.book-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px 15px 15px 8px;
+    background: #dfd1c2;
+    transform: translateZ(-19px);
+    box-shadow: 0 24px 38px rgba(126,105,88,.10);
+}
+
+.book-pages-block {
+    position: absolute;
+    top: 2%;
+    bottom: 2%;
+    left: 3.5%;
+    right: -2.2%;
+    border-radius: 3px 10px 10px 3px;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            #fffdf9 0,
+            #fffdf9 4px,
+            #ebe4db 4.6px,
+            #fffdf9 6px
+        );
+    transform: translateZ(-2px) translateX(3px);
+    box-shadow: inset -5px 0 9px rgba(155,133,112,.09);
+}
+
+.book-pages-edge {
+    position: absolute;
+    left: 4%;
+    right: -2%;
+    height: 5%;
+    background: #f8f2ea;
+    border-radius: 50%;
+    transform: translateZ(0);
+}
+
+.edge-top { top: 1%; transform: rotateX(48deg); transform-origin: center bottom; }
+.edge-bottom { bottom: 1%; transform: rotateX(-48deg); transform-origin: center top; }
+
+.book-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1.6%;
+    width: 6%;
+    border-radius: 10px 2px 2px 10px;
+    background: linear-gradient(90deg, #d4c2b1, #ecdfd3 62%, #d8c7b7);
+    transform: translateZ(3px) rotateY(-8deg);
+    transform-origin: right center;
+    box-shadow: inset 2px 0 3px rgba(255,255,255,.38);
+}
+
+.cover-face {
+    position: absolute;
+    inset: 0;
+    padding: 12px;
+    border-radius: 7px 15px 15px 7px;
+    background: linear-gradient(135deg, #e9ded1, #f6eee5 48%, #e3d5c7);
+    box-shadow:
+        14px 20px 44px rgba(126,105,88,.15),
+        inset 2px 0 0 rgba(255,255,255,.70);
+    backface-visibility: hidden;
+}
+
+.cover-inner {
+    inset: 13px;
+    border-color: rgba(184,157,133,.30);
+    background:
+        linear-gradient(rgba(255,253,249,.38), rgba(255,253,249,.38)),
+        #f5eee6;
+}
+
+.cover-inner h1 {
+    font-size: clamp(44px, 7vw, 76px);
+    letter-spacing: .08em;
+}
+
+/* -------------------------
+   Open-book destination view
+   ------------------------- */
+
+.story-book-page {
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(circle at 50% 40%, rgba(255,255,255,.78), transparent 60%),
+        #f4eee7;
+}
+
+.open-book-shell {
+    width: min(1080px, 92vw);
+    height: min(680px, 76vh);
+    display: grid;
+    place-items: center;
+    perspective: 1800px;
+}
+
+.open-book-spread {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    transform-style: preserve-3d;
+    transform: rotateX(10deg) rotateZ(-1deg);
+    filter: drop-shadow(0 30px 35px rgba(110,91,76,.13));
+}
+
+.open-book-spread::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 2%;
+    bottom: 2%;
+    width: 34px;
+    transform: translateX(-50%) translateZ(2px);
+    background: linear-gradient(90deg, transparent, rgba(103,82,66,.15), transparent);
+    filter: blur(6px);
+    pointer-events: none;
+}
+
+.book-sheet {
+    position: relative;
+    width: 50%;
+    height: 100%;
+    background:
+        linear-gradient(90deg, rgba(195,174,151,.10), transparent 10%),
+        #fffaf4;
+    overflow: hidden;
+}
+
+.book-sheet-left {
+    border-radius: 12px 0 0 12px;
+    box-shadow: inset -18px 0 24px rgba(150,125,102,.07);
+    transform-origin: right center;
+}
+
+.book-sheet-right {
+    border-radius: 0 12px 12px 0;
+    box-shadow: inset 18px 0 24px rgba(150,125,102,.07);
+    transform-origin: left center;
+}
+
+.paper-inner {
+    position: relative;
+    height: 100%;
+    padding: clamp(42px, 6vw, 72px);
+}
+
+.paper-kicker {
+    display: block;
+    color: #aa9685;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: .28em;
+}
+
+.paper-rule {
+    width: 70px;
+    height: 1px;
+    margin-top: 18px;
+    background: #d8c5b3;
+}
+
+.paper-left-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.paper-left-content .paper-rule { margin-left: auto; margin-right: auto; }
+
+.paper-note {
+    max-width: 300px;
+    margin: 26px 0 0;
+    color: #8d7d70;
+    font-size: clamp(22px, 2.5vw, 34px);
+    font-style: italic;
+    line-height: 1.45;
+}
+
+.story-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.story-content h2 {
+    margin: 24px 0 0;
+    color: #544b45;
+    font-size: clamp(42px, 5vw, 68px);
+    font-weight: 500;
+    line-height: 1.05;
+}
+
+.story-content > p {
+    max-width: 430px;
+    margin: 28px 0 0;
+    color: #766b63;
+    font-size: clamp(16px, 1.55vw, 20px);
+    line-height: 1.85;
+}
+
+.story-content .story-placeholder {
+    margin-top: 16px;
+    color: #a29489;
+    font-size: 14px;
+    font-style: italic;
+}
+
+.paper-page-number {
+    position: absolute;
+    bottom: 26px;
+    right: 34px;
+    color: #b2a397;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: .14em;
+}
+
+.paper-button {
+    margin-top: 28px;
+    border-color: #d7c1af;
+    background: #f1e6dc;
+    color: #79695d;
+}
+
+.paper-button:hover {
+    background: #dfcdbb;
+    color: #68594f;
+}
+
+/* -------------------------
+   Closed → open transition
+   ------------------------- */
+
+.book-opening {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: #f4eee7;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.book-opening.is-opening {
+    opacity: 1;
+    visibility: visible;
+}
+
+.opening-book {
+    position: relative;
+    width: min(1000px, 90vw);
+    height: min(620px, 70vh);
+    perspective: 1800px;
+    transform-style: preserve-3d;
+}
+
+.opening-book::before {
+    content: "";
+    position: absolute;
+    inset: 5% 4% -7%;
+    border-radius: 50%;
+    background: rgba(103,82,66,.14);
+    filter: blur(24px);
+    transform: translateZ(-45px);
+}
+
+.opening-page {
+    position: absolute;
+    top: 4%;
+    bottom: 4%;
+    width: 50%;
+    background:
+        linear-gradient(90deg, rgba(195,174,151,.10), transparent 10%),
+        #fffaf4;
+    box-shadow: 0 18px 42px rgba(126,105,88,.13);
+    transform-style: preserve-3d;
+}
+
+.opening-left {
+    left: 0;
+    transform-origin: right center;
+    border-radius: 10px 0 0 10px;
+    animation: open-left 1050ms cubic-bezier(.72,.01,.24,1) forwards;
+}
+
+.opening-right {
+    right: 0;
+    transform-origin: left center;
+    border-radius: 0 10px 10px 0;
+    animation: open-right 1050ms cubic-bezier(.72,.01,.24,1) forwards;
+}
+
+@keyframes open-left {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(-180deg); }
+}
+
+@keyframes open-right {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(180deg); }
+}
+
+.book-page-cover.is-leaving .book-cover {
+    animation: cover-exit 700ms ease forwards;
+}
+
+@keyframes cover-exit {
+    to { opacity: 0; transform: translateZ(70px) scale(1.04); }
+}
+
+@media (max-width: 800px) {
+    .cover-wrap { width: min(430px, 72vw); }
+    .book-scene { transform: rotateX(11deg) rotateZ(-4deg) rotateY(-4deg); }
+    .book-scene:hover { transform: rotateX(10deg) rotateZ(-4deg) rotateY(-5deg) translateY(2px) scale(1.01); }
+    .open-book-shell { width: 96vw; height: 68vh; }
+    .paper-inner { padding: 34px 30px; }
+    .story-content > p { font-size: 15px; line-height: 1.65; }
+}
+
+@media (max-width: 620px) {
+    .cover-wrap { width: min(360px, 78vw); }
+    .book-scene { transform: rotateX(9deg) rotateZ(-3deg) rotateY(-3deg); }
+    .book-scene:hover { transform: rotateX(8deg) rotateZ(-3deg) rotateY(-4deg) translateY(1px); }
+    .open-book-shell { height: 58vh; }
+    .paper-inner { padding: 28px 20px; }
+    .story-content h2 { font-size: 34px; }
+    .story-content > p { font-size: 13px; line-height: 1.5; }
+    .paper-note { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-cover,
+    .book-scene,
+    .password-modal,
+    .password-card,
+    .opening-left,
+    .opening-right {
+        transition: none;
+        animation-duration: 1ms;
+    }
+}
+
+
+/* =========================
+   PHASE 4 — OUR STORY
+   ========================= */
+
+.story-book-page {
+    overflow: hidden;
+}
+
+.story-book-stage {
+    width: min(1180px, 94vw);
+    height: min(760px, 88vh);
+    display: grid;
+    place-items: center;
+    perspective: 1800px;
+}
+
+.story-book-spread {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    transform-style: preserve-3d;
+    transform: rotateX(8deg) rotateZ(-0.8deg);
+    filter: drop-shadow(0 30px 35px rgba(110,91,76,.13));
+}
+
+.story-book-spread::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 2%;
+    bottom: 2%;
+    width: 34px;
+    transform: translateX(-50%) translateZ(2px);
+    background: linear-gradient(90deg, transparent, rgba(103,82,66,.16), transparent);
+    filter: blur(6px);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.story-sheet {
+    position: relative;
+    width: 50%;
+    height: 100%;
+    background:
+        linear-gradient(90deg, rgba(195,174,151,.10), transparent 10%),
+        #fffaf4;
+    overflow: hidden;
+}
+
+.story-sheet-left {
+    border-radius: 12px 0 0 12px;
+    box-shadow: inset -18px 0 24px rgba(150,125,102,.07);
+}
+
+.story-sheet-right {
+    border-radius: 0 12px 12px 0;
+    box-shadow: inset 18px 0 24px rgba(150,125,102,.07);
+}
+
+.story-intro {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    min-height: 0;
+}
+
+.story-intro-content {
+    width: 100%;
+    max-width: 500px;
+    align-self: center;
+    margin: 0 auto;
+}
+
+.story-intro h2 {
+    margin: 22px 0 0;
+    color: #544b45;
+    font-size: clamp(46px, 5vw, 72px);
+    font-weight: 500;
+    line-height: 1;
+}
+
+.story-intro-lead {
+    max-width: 420px;
+    margin: 26px 0 0;
+    color: #766b63;
+    font-size: clamp(16px, 1.45vw, 20px);
+    line-height: 1.8;
+}
+
+.story-counter-card {
+    margin-top: 34px;
+    padding: 20px 18px 18px;
+    border: 1px solid rgba(216,197,179,.75);
+    border-radius: 14px;
+    background: rgba(250,244,237,.72);
+    box-shadow: 0 12px 24px rgba(130,105,85,.06);
+}
+
+.counter-label {
+    display: block;
+    color: #a08f80;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: .18em;
+    line-height: 1.5;
+}
+
+.story-counter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 8px;
+    margin-top: 18px;
+}
+
+.counter-unit {
+    text-align: center;
+}
+
+.counter-unit strong {
+    display: block;
+    color: #63574f;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 500;
+    line-height: 1;
+}
+
+.counter-unit span {
+    display: block;
+    margin-top: 6px;
+    color: #a08f80;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.story-edit-note {
+    margin-top: 18px;
+    color: #ad9d90;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.story-edit-note code {
+    color: #8e7b6c;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.story-sheet-right {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.story-timeline-page {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d8c5b3 transparent;
+    scrollbar-gutter: stable;
+    padding-bottom: 80px;
+}
+
+.story-timeline-page::-webkit-scrollbar {
+    width: 7px;
+}
+
+.story-timeline-page::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.story-timeline-page::-webkit-scrollbar-thumb {
+    background: #d8c5b3;
+    border-radius: 20px;
+}
+
+.timeline-heading {
+    padding-bottom: 10px;
+}
+
+.timeline-heading h3 {
+    margin: 16px 0 0;
+    color: #5d5149;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(27px, 2.8vw, 40px);
+    font-weight: 500;
+    line-height: 1.15;
+}
+
+.story-timeline {
+    position: relative;
+    margin-top: 24px;
+    padding: 8px 8px 26px 74px;
+}
+
+.story-timeline::before {
+    content: "";
+    position: absolute;
+    left: 32px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, #cdb8a5, #ddcbbb 85%, transparent);
+}
+
+.story-year {
+    position: relative;
+    margin: 0 0 34px;
+    padding: 0 0 4px;
+}
+
+.story-year:last-child {
+    margin-bottom: 10px;
+}
+
+.story-year::before {
+    content: "";
+    position: absolute;
+    left: -50px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #c9ae98;
+    border-radius: 50%;
+    background: #fffaf4;
+    box-shadow: 0 0 0 5px rgba(235,219,204,.35);
+}
+
+.story-year-label {
+    display: inline-block;
+    color: #9d8876;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2em;
+}
+
+.story-year-title {
+    margin: 7px 0 0;
+    color: #5f544d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.story-year-text {
+    max-width: 500px;
+    margin: 8px 0 0;
+    color: #81746a;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.story-events {
+    display: grid;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.story-event {
+    padding: 11px 13px;
+    border: 1px solid rgba(221,203,187,.72);
+    border-radius: 10px;
+    background: rgba(249,242,234,.68);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.story-event.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.story-event-date {
+    display: block;
+    color: #a38f7f;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.story-event-title {
+    margin-top: 5px;
+    color: #655950;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+}
+
+.story-event-text {
+    margin-top: 4px;
+    color: #8a7d73;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.story-continue {
+    display: flex;
+    justify-content: flex-start;
+    padding: 4px 0 58px;
+}
+
+@media (max-width: 900px) {
+    .story-book-stage {
+        width: 96vw;
+        height: 82vh;
+    }
+
+    .story-book-spread {
+        transform: rotateX(6deg) rotateZ(-0.5deg);
+    }
+
+    .story-intro h2 {
+        font-size: 46px;
+    }
+
+    .story-intro-lead {
+        font-size: 15px;
+    }
+
+    .story-counter-card {
+        margin-top: 24px;
+    }
+}
+
+@media (max-width: 680px) {
+    .story-book-page {
+        overflow-y: auto;
+    }
+
+    .story-book-stage {
+        width: 98vw;
+        height: auto;
+        min-height: 100vh;
+        padding: 20px 0 34px;
+    }
+
+    .story-book-spread {
+        display: block;
+        height: auto;
+        transform: none;
+        filter: drop-shadow(0 20px 26px rgba(110,91,76,.12));
+    }
+
+    .story-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 620px;
+        border-radius: 12px;
+    }
+
+    .story-sheet-left {
+        border-radius: 12px 12px 0 0;
+        box-shadow: inset 0 -18px 24px rgba(150,125,102,.05);
+    }
+
+    .story-sheet-right {
+        border-radius: 0 0 12px 12px;
+        box-shadow: inset 0 18px 24px rgba(150,125,102,.05);
+    }
+
+    .story-book-spread::before {
+        display: none;
+    }
+
+    .story-intro {
+        min-height: 620px;
+    }
+
+    .story-timeline-page {
+        height: auto;
+        min-height: 620px;
+        overflow: visible;
+        padding-bottom: 58px;
+    }
+
+    .story-timeline {
+        padding-left: 52px;
+    }
+
+    .story-timeline::before {
+        left: 18px;
+    }
+
+    .story-year::before {
+        left: -40px;
+    }
+}
+
+/* =========================
+   PHASE 4 — LAYOUT FIX v3
+   Root cause: the grid row of .story-book-page was sized by its content
+   (the full timeline), so the whole book grew taller than the screen.
+   The left page was centered inside that oversized sheet (content pushed
+   down and clipped) and the timeline had nothing to scroll.
+   Fix: lock the book height to the page, never to its content.
+   Desktop / tablet only — the stacked mobile layout above stays as is.
+   ========================= */
+@media (min-width: 681px) {
+    .story-book-page {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+        place-items: stretch;
+        padding: clamp(20px, 3.2vh, 38px) clamp(20px, 3.2vw, 48px);
+        overflow: hidden;
+    }
+
+    .story-book-stage {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .story-book-spread {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .story-sheet {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Left page: content sits in the vertical center of the paper.
+       margin:auto centers it; if a very short screen makes it taller
+       than the paper, it starts from the top instead of being cut off. */
+    .story-intro {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    .story-intro::-webkit-scrollbar {
+        display: none;
+    }
+
+    .story-intro-content {
+        margin: auto;
+        transform: none;
+    }
+
+    /* Right page: only the timeline content scrolls; the paper stays still. */
+    .story-timeline-page {
+        position: static;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+    }
+
+    /* Page number belongs to the paper, not to the scrolling timeline. */
+    .story-sheet-right .paper-page-number {
+        z-index: 3;
+    }
+}
+
+/* Shorter laptop screens: tighten the left page so it fits the paper. */
+@media (min-width: 681px) and (max-height: 820px) {
+    .story-intro {
+        padding-top: 32px;
+        padding-bottom: 40px;
+    }
+
+    .story-intro h2 {
+        margin-top: 16px;
+        font-size: clamp(40px, 4.2vw, 58px);
+    }
+
+    .story-intro-lead {
+        margin-top: 16px;
+        line-height: 1.65;
+    }
+
+    .story-counter-card {
+        margin-top: 22px;
+        padding: 16px 16px 14px;
+    }
+
+    .story-counter {
+        margin-top: 12px;
+        gap: 10px 8px;
+    }
+
+    .story-edit-note {
+        margin-top: 12px;
+    }
+}
+
+/* Mobile: the stacked book is taller than the screen, so it must start at
+   the top of the page (centering pushed the first page above the screen). */
+@media (max-width: 680px) {
+    .story-book-page {
+        align-items: start;
+        justify-items: center;
+    }
+}
+
+/* =========================
+   PHASE 5 — OUR MEMORIES
+   ========================= */
+
+.memories-book-page {
+    overflow: hidden;
+}
+
+.memories-book-stage {
+    width: min(1180px, 94vw);
+    height: min(760px, 88vh);
+    display: grid;
+    place-items: center;
+    perspective: 1800px;
+}
+
+.memories-book-spread {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    transform-style: preserve-3d;
+    transform: rotateX(8deg) rotateZ(-0.8deg);
+    filter: drop-shadow(0 30px 35px rgba(110,91,76,.13));
+}
+
+.memories-book-spread::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 2%;
+    bottom: 2%;
+    width: 34px;
+    transform: translateX(-50%) translateZ(2px);
+    background: linear-gradient(90deg, transparent, rgba(103,82,66,.16), transparent);
+    filter: blur(6px);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.memories-sheet {
+    position: relative;
+    width: 50%;
+    height: 100%;
+    background:
+        linear-gradient(90deg, rgba(195,174,151,.10), transparent 10%),
+        #fffaf4;
+    overflow: hidden;
+}
+
+.memories-sheet-left {
+    border-radius: 12px 0 0 12px;
+    box-shadow: inset -18px 0 24px rgba(150,125,102,.07);
+}
+
+.memories-sheet-right {
+    border-radius: 0 12px 12px 0;
+    box-shadow: inset 18px 0 24px rgba(150,125,102,.07);
+}
+
+.memories-page-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.memories-gallery {
+    position: absolute;
+    inset: 0;
+}
+
+.memory-photo {
+    position: absolute;
+    padding: 9px 9px 12px;
+    border: 0;
+    border-radius: 2px;
+    background: #fffefb;
+    box-shadow: 0 12px 24px rgba(91,72,58,.13), 0 2px 5px rgba(91,72,58,.08);
+    cursor: pointer;
+    transition: transform .28s ease, box-shadow .28s ease, filter .28s ease;
+    transform-origin: center;
+}
+
+.memory-photo::after {
+    content: "";
+    position: absolute;
+    inset: 9px 9px 12px;
+    border: 1px solid rgba(110,91,76,.08);
+    pointer-events: none;
+}
+
+.memory-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #eee4d9;
+}
+
+.memory-photo:hover,
+.memory-photo:focus-visible {
+    z-index: 10;
+    box-shadow: 0 18px 32px rgba(91,72,58,.19), 0 3px 8px rgba(91,72,58,.10);
+    filter: saturate(1.04);
+}
+
+.memory-photo:focus-visible {
+    outline: 2px solid rgba(185,121,121,.65);
+    outline-offset: 4px;
+}
+
+.memory-photo-1 {
+    width: 38%;
+    height: 37%;
+    left: 8%;
+    top: 11%;
+    transform: rotate(-5deg);
+}
+
+.memory-photo-1:hover,
+.memory-photo-1:focus-visible { transform: rotate(-5deg) translateY(-7px) scale(1.03); }
+
+.memory-photo-2 {
+    width: 38%;
+    height: 37%;
+    right: 8%;
+    top: 16%;
+    transform: rotate(5deg);
+}
+
+.memory-photo-2:hover,
+.memory-photo-2:focus-visible { transform: rotate(5deg) translateY(-7px) scale(1.03); }
+
+.memory-photo-3 {
+    width: 54%;
+    height: 37%;
+    left: 23%;
+    bottom: 12%;
+    transform: rotate(-2deg);
+}
+
+.memory-photo-3:hover,
+.memory-photo-3:focus-visible { transform: rotate(-2deg) translateY(-7px) scale(1.03); }
+
+.memory-photo-4 {
+    width: 38%;
+    height: 37%;
+    left: 8%;
+    top: 13%;
+    transform: rotate(4deg);
+}
+
+.memory-photo-4:hover,
+.memory-photo-4:focus-visible { transform: rotate(4deg) translateY(-7px) scale(1.03); }
+
+.memory-photo-5 {
+    width: 38%;
+    height: 37%;
+    right: 8%;
+    top: 9%;
+    transform: rotate(-5deg);
+}
+
+.memory-photo-5:hover,
+.memory-photo-5:focus-visible { transform: rotate(-5deg) translateY(-7px) scale(1.03); }
+
+.memory-photo-6 {
+    width: 54%;
+    height: 37%;
+    left: 23%;
+    bottom: 12%;
+    transform: rotate(2deg);
+}
+
+.memory-photo-6:hover,
+.memory-photo-6:focus-visible { transform: rotate(2deg) translateY(-7px) scale(1.03); }
+
+.photo-tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 58px;
+    height: 21px;
+    transform: translateX(-50%) rotate(-2deg);
+    background: rgba(232,220,204,.78);
+    box-shadow: 0 2px 4px rgba(91,72,58,.05);
+    opacity: .85;
+    pointer-events: none;
+}
+
+.memory-photo-2 .photo-tape,
+.memory-photo-5 .photo-tape { transform: translateX(-50%) rotate(4deg); }
+
+.memory-photo-3 .photo-tape,
+.memory-photo-6 .photo-tape { transform: translateX(-50%) rotate(-3deg); }
+
+.memories-caption {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 7%;
+    padding: 14px 18px;
+    text-align: center;
+    background: rgba(255,250,244,.88);
+    border: 1px solid rgba(216,197,179,.62);
+    box-shadow: 0 10px 22px rgba(130,105,85,.06);
+    border-radius: 12px;
+    backdrop-filter: blur(2px);
+}
+
+.memories-caption h2 {
+    margin: 7px 0 4px;
+    color: #544b45;
+    font-size: clamp(27px, 3vw, 42px);
+    font-weight: 500;
+    line-height: 1;
+}
+
+.memories-caption p {
+    margin: 0;
+    color: #81746a;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.memories-continue {
+    position: absolute;
+    left: 8%;
+    bottom: 2.5%;
+    z-index: 11;
+}
+
+.memories-continue .paper-button {
+    font-size: 10px;
+}
+
+.memory-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 28px;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+
+.memory-modal.is-visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.memory-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(63,53,47,.42);
+    backdrop-filter: blur(4px);
+}
+
+.memory-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(820px, 92vw);
+    max-height: min(86vh, 760px);
+    overflow: auto;
+    display: block;
+    padding: 24px;
+    border: 1px solid rgba(216,197,179,.8);
+    border-radius: 18px;
+    background: #fffaf4;
+    box-shadow: 0 30px 80px rgba(44,34,28,.25);
+    transform: translateY(12px) scale(.98);
+    transition: transform .28s ease;
+}
+
+.memory-modal.is-visible .memory-modal-card { transform: translateY(0) scale(1); }
+
+.memory-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.82);
+    color: #776960;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    cursor: pointer;
+}
+
+.memory-modal-image-wrap {
+    width: 100%;
+    aspect-ratio: 9 / 7;
+    max-height: min(76vh, 680px);
+    overflow: hidden;
+    border-radius: 10px;
+    background: #eee4d9;
+    box-shadow: 0 12px 30px rgba(91,72,58,.12);
+}
+
+.memory-modal-image-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+@media (min-width: 681px) {
+    .memories-book-page {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+        place-items: stretch;
+        padding: clamp(20px, 3.2vh, 38px) clamp(20px, 3.2vw, 48px);
+    }
+
+    .memories-book-stage {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .memories-book-spread {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    .memories-caption { left: 8%; right: 8%; }
+    .memories-caption p { font-size: 11px; }
+}
+
+@media (max-width: 680px) {
+    .memories-book-page {
+        overflow-y: auto;
+    }
+
+    .memories-book-stage {
+        width: 98vw;
+        height: auto;
+        min-height: 100vh;
+        padding: 20px 0 34px;
+    }
+
+    .memories-book-spread {
+        display: block;
+        height: auto;
+        transform: none;
+        filter: drop-shadow(0 20px 26px rgba(110,91,76,.12));
+    }
+
+    .memories-sheet {
+        width: 100%;
+        height: 620px;
+        min-height: 620px;
+    }
+
+    .memories-sheet-left {
+        border-radius: 12px 12px 0 0;
+        box-shadow: inset 0 -18px 24px rgba(150,125,102,.05);
+    }
+
+    .memories-sheet-right {
+        border-radius: 0 0 12px 12px;
+        box-shadow: inset 0 18px 24px rgba(150,125,102,.05);
+    }
+
+    .memories-book-spread::before { display: none; }
+
+    .memories-caption {
+        bottom: 6%;
+        left: 8%;
+        right: 8%;
+    }
+
+    .memory-modal {
+        padding: 16px;
+    }
+
+    .memory-modal-card {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        max-height: 90vh;
+        padding: 18px;
+    }
+
+    .memory-modal-image-wrap,
+    .memory-modal-image-wrap img {
+        min-height: 250px;
+        height: 250px;
+    }
+
+}
+
+body.memory-modal-open {
+    overflow: hidden;
+}
+
+/* =========================
+   PHASE 6 — JIGSAW MINI GAME
+   ========================= */
+.jigsaw-book-page { background: #f5efe8; }
+.jigsaw-book-stage { width: min(1180px, 92vw); height: min(86vh, 790px); margin: auto; display:flex; align-items:center; justify-content:center; }
+.jigsaw-book-spread { position:relative; width:100%; height:100%; display:grid; grid-template-columns:1fr 1fr; border-radius:18px; overflow:hidden; box-shadow:0 22px 50px rgba(86,68,53,.16); }
+.jigsaw-book-spread::before { content:""; position:absolute; top:0; bottom:0; left:50%; width:28px; transform:translateX(-50%); background:linear-gradient(90deg, rgba(120,95,74,.05), rgba(120,95,74,.18), rgba(255,255,255,.65), rgba(120,95,74,.05)); pointer-events:none; z-index:5; }
+.jigsaw-sheet { min-width:0; min-height:0; position:relative; background:#fffaf4; }
+.jigsaw-sheet-left { border-radius:18px 0 0 18px; }
+.jigsaw-sheet-right { border-radius:0 18px 18px 0; }
+.jigsaw-intro-page,.jigsaw-game-page { position:relative; width:100%; height:100%; box-sizing:border-box; padding:clamp(28px,4vw,54px); }
+.jigsaw-intro-content { position:absolute; left:12%; right:12%; top:50%; transform:translateY(-50%); }
+.jigsaw-intro-content h2 { margin:12px 0 18px; font-family:Georgia,serif; font-size:clamp(38px,4vw,58px); line-height:1; color:#51463e; }
+.jigsaw-lead { max-width:430px; font-family:Georgia,serif; font-size:clamp(16px,1.45vw,21px); line-height:1.75; color:#74665c; }
+.jigsaw-score-card { margin-top:30px; padding:20px 24px; border:1px solid #e5d6c6; border-radius:18px; background:#fbf4ec; display:flex; flex-direction:column; gap:8px; max-width:360px; }
+.jigsaw-score-card strong { font-family:Georgia,serif; font-size:34px; color:#5c5048; }
+.jigsaw-score-card span:last-child { color:#9b8a7d; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+.jigsaw-hint { max-width:400px; margin-top:18px; color:#9b8a7d; font-size:13px; line-height:1.6; }
+.jigsaw-game-page { padding:clamp(24px,3vw,42px); }
+.jigsaw-game-header { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; }
+.jigsaw-game-header h3 { margin:8px 0 0; font-family:Georgia,serif; font-size:clamp(25px,2.3vw,37px); color:#51463e; }
+.jigsaw-timer { min-width:76px; padding:10px 12px; border:1px solid #ead8c8; border-radius:14px; background:#fbf4ec; text-align:center; color:#8d7869; display:flex; align-items:center; justify-content:center; gap:4px; }
+.jigsaw-timer strong { font-family:Georgia,serif; font-size:24px; color:#51463e; }
+.jigsaw-timer-icon { color:#d8a0a4; }
+.jigsaw-status { margin:16px 0 14px; min-height:20px; color:#8d7d71; font-size:12px; letter-spacing:.03em; }
+.jigsaw-layout { display:grid; grid-template-columns:minmax(0,1fr) 145px; gap:16px; align-items:center; }
+.jigsaw-board-wrap { display:flex; justify-content:center; }
+.jigsaw-board { width:min(100%,420px); aspect-ratio:3/2; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); gap:3px; padding:5px; border-radius:16px; background:#eee2d5; box-shadow:inset 0 0 0 1px rgba(132,104,81,.08); }
+.jigsaw-slot { position:relative; padding:0; border:1px dashed #d4c1af; border-radius:6px; overflow:hidden; background:#f9f3ec; cursor:pointer; }
+.jigsaw-slot.is-over { outline:2px solid #d9a5a8; outline-offset:-2px; }
+.jigsaw-slot.is-filled { border-style:solid; }
+.jigsaw-piece { position:relative; width:100%; aspect-ratio:3/2; border:0; border-radius:10px; cursor:grab; background-repeat:no-repeat; background-size:300% 200%; box-shadow:0 8px 16px rgba(77,59,46,.12); touch-action:none; transition:transform .18s ease, box-shadow .18s ease; }
+.jigsaw-piece:hover { transform:translateY(-2px) rotate(1deg); box-shadow:0 10px 20px rgba(77,59,46,.17); }
+.jigsaw-piece:active { cursor:grabbing; }
+.jigsaw-piece.is-dragging { opacity:.28; transform:scale(.98); }
+.jigsaw-drag-ghost { opacity:.98; pointer-events:none !important; box-shadow:0 16px 28px rgba(77,59,46,.22) !important; }
+.jigsaw-is-dragging, .jigsaw-is-dragging * { cursor:grabbing !important; }
+.jigsaw-piece.is-selected { outline:2px solid #d8a0a4; outline-offset:3px; transform:scale(1.03); }
+.jigsaw-piece.is-placed { width:100%; height:100%; border-radius:0; box-shadow:none; cursor:default; }
+.jigsaw-tray { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; padding:10px; border-radius:16px; background:#fbf5ee; border:1px solid #eadbcb; min-height:150px; }
+.jigsaw-complete-panel,.jigsaw-final-panel { position:absolute; inset:12%; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; border-radius:22px; background:rgba(255,250,244,.98); border:1px solid #e7d6c6; box-shadow:0 20px 50px rgba(77,59,46,.18); opacity:0; pointer-events:none; transform:scale(.96); transition:.25s ease; }
+.jigsaw-complete-panel.is-visible,.jigsaw-final-panel.is-visible { opacity:1; pointer-events:auto; transform:scale(1); }
+.jigsaw-complete-icon { font-size:44px; color:#d9a1a5; margin-bottom:10px; }
+.jigsaw-complete-panel strong { font-family:Georgia,serif; font-size:28px; color:#51463e; }
+.jigsaw-complete-panel span:not(.jigsaw-complete-icon) { margin:8px 0 20px; color:#807166; }
+.jigsaw-final-panel strong { margin:10px 0; font-family:Georgia,serif; font-size:54px; color:#51463e; }
+.jigsaw-final-panel p { color:#7e7066; margin:0 0 12px; }
+.jigsaw-final-hearts { color:#d9a1a5; letter-spacing:10px; margin:5px 0 24px; }
+.jigsaw-final-panel .next-page { display:block; }
+
+@media (max-width: 900px) {
+    .jigsaw-book-stage { width:94vw; height:86vh; }
+    .jigsaw-layout { grid-template-columns:1fr; }
+    .jigsaw-tray { grid-template-columns:repeat(6,1fr); min-height:0; }
+    .jigsaw-piece { aspect-ratio:1; }
+}
+
+@media (max-width: 680px) {
+    .jigsaw-book-stage { width:96vw; height:88vh; }
+    .jigsaw-book-spread { grid-template-columns:1fr; overflow:auto; }
+    .jigsaw-book-spread::before { display:none; }
+    .jigsaw-sheet { min-height:430px; border-radius:0; }
+    .jigsaw-intro-content { position:relative; top:auto; left:auto; right:auto; transform:none; padding-top:8%; }
+    .jigsaw-intro-page { min-height:430px; }
+    .jigsaw-game-page { min-height:570px; }
+    .jigsaw-layout { grid-template-columns:1fr; }
+    .jigsaw-board { width:min(100%,360px); }
+    .jigsaw-tray { grid-template-columns:repeat(3,1fr); }
+    .jigsaw-complete-panel,.jigsaw-final-panel { inset:6%; }
+}
+
+/* Phase 6 layout refinement: puzzle pieces sit below the board */
+.jigsaw-game-page {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.jigsaw-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+}
+
+.jigsaw-board-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.jigsaw-board {
+    width: min(100%, 390px);
+    aspect-ratio: 3 / 2;
+}
+
+.jigsaw-tray {
+    width: min(100%, 390px);
+    min-height: 0;
+    box-sizing: border-box;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+    flex: 0 0 auto;
+}
+
+.jigsaw-piece {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+}
+
+@media (max-width: 900px) {
+    .jigsaw-game-page {
+        overflow-y: auto;
+    }
+
+    .jigsaw-layout {
+        flex: none;
+        padding-bottom: 10px;
+    }
+
+    .jigsaw-board,
+    .jigsaw-tray {
+        width: min(100%, 360px);
+    }
+}
+
+@media (max-width: 520px) {
+    .jigsaw-game-header {
+        gap: 10px;
+    }
+
+    .jigsaw-game-header h3 {
+        font-size: 25px;
+    }
+
+    .jigsaw-layout {
+        gap: 14px;
+    }
+
+    .jigsaw-tray {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 8px;
+    }
+}
+
+
+/* Phase 6 final page-fit correction */
+.jigsaw-book-stage {
+    width: min(1180px, 92vw);
+    height: min(86vh, 790px);
+}
+.jigsaw-sheet {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.jigsaw-game-page {
+    min-width: 0;
+    overflow: hidden;
+}
+.jigsaw-game-header {
+    min-width: 0;
+}
+.jigsaw-game-header h3 {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+.jigsaw-layout,
+.jigsaw-board-wrap,
+.jigsaw-tray {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.jigsaw-board,
+.jigsaw-tray {
+    width: min(100%, 390px);
+    max-width: 100%;
+}
+
+/* =========================================================
+   RESPONSIVE FOUNDATION — ALL DEVICES
+   Keeps every book page inside the viewport without clipping.
+   Existing page-specific styles remain the source of design.
+   ========================================================= */
+html { width: 100%; min-width: 0; }
+body { width: 100%; min-width: 0; overflow-x: hidden; }
+.app {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(10px, 2.2vw, 32px);
+    overflow: hidden;
+}
+.book-page {
+    inset: clamp(10px, 2.2vw, 32px);
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    height: calc(100vh - clamp(20px, 4.4vw, 64px));
+    height: calc(100dvh - clamp(20px, 4.4vw, 64px));
+    padding: clamp(18px, 4vw, 80px);
+}
+
+/* =========================================================
+   PHASE 6 — REBUILT BOOK FIT
+   ========================================================= */
+.jigsaw-book-page {
+    padding: 0;
+    overflow: hidden;
+}
+.jigsaw-book-stage {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    padding: clamp(12px, 2vw, 28px);
+    box-sizing: border-box;
+}
+.jigsaw-book-spread {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.jigsaw-sheet {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+.jigsaw-intro-page,
+.jigsaw-game-page {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+}
+.jigsaw-intro-page { overflow: hidden; }
+.jigsaw-game-page {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.jigsaw-intro-content {
+    left: clamp(7%, 9vw, 12%);
+    right: clamp(7%, 9vw, 12%);
+    max-width: none;
+}
+.jigsaw-game-header {
+    width: 100%;
+    min-width: 0;
+}
+.jigsaw-game-header > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.jigsaw-game-header h3 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.jigsaw-timer { flex: 0 0 auto; }
+.jigsaw-status {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.jigsaw-layout {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(10px, 1.5vh, 18px);
+    min-height: 0;
+}
+.jigsaw-board-wrap,
+.jigsaw-tray {
+    width: min(100%, 420px);
+    max-width: 100%;
+    min-width: 0;
+}
+.jigsaw-board-wrap { flex: 0 0 auto; }
+.jigsaw-board {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    aspect-ratio: 3 / 2;
+}
+.jigsaw-tray {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 1vw, 10px);
+    padding: clamp(7px, 1vw, 10px);
+    box-sizing: border-box;
+    flex: 0 0 auto;
+}
+.jigsaw-piece {
+    min-width: 0;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+}
+.jigsaw-complete-panel,
+.jigsaw-final-panel {
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 32px);
+    box-sizing: border-box;
+    overflow: auto;
+}
+
+/* Large tablets / small laptops: keep the complete spread visible. */
+@media (max-width: 1100px) {
+    .jigsaw-game-page { padding: clamp(18px, 2.5vw, 30px); }
+    .jigsaw-intro-page { padding: clamp(18px, 3vw, 34px); }
+    .jigsaw-intro-content { left: 8%; right: 8%; }
+    .jigsaw-intro-content h2 { font-size: clamp(34px, 4vw, 50px); }
+    .jigsaw-lead { font-size: clamp(15px, 1.7vw, 19px); }
+    .jigsaw-board-wrap,
+    .jigsaw-tray { width: min(100%, 370px); }
+}
+
+/* Tablet: two pages remain visible, but content scales down safely. */
+@media (max-width: 820px) and (min-width: 601px) {
+    .app { padding: 12px; }
+    .book-page {
+        inset: 12px;
+        height: calc(100dvh - 24px);
+    }
+    .jigsaw-book-stage { padding: 8px; }
+    .jigsaw-game-page { padding: 20px; }
+    .jigsaw-game-header { gap: 10px; }
+    .jigsaw-game-header h3 { font-size: clamp(22px, 3.2vw, 30px); }
+    .jigsaw-status { margin: 10px 0; }
+    .jigsaw-board-wrap,
+    .jigsaw-tray { width: min(100%, 320px); }
+    .jigsaw-tray { gap: 7px; padding: 7px; }
+    .jigsaw-intro-content { left: 7%; right: 7%; }
+    .jigsaw-intro-content h2 { font-size: clamp(30px, 4.5vw, 44px); }
+    .jigsaw-score-card { margin-top: 20px; padding: 16px 18px; }
+}
+
+/* Phone: one page at a time, natural vertical scrolling, never cropped. */
+@media (max-width: 600px) {
+    body { overflow-y: auto; }
+    .app {
+        display: block;
+        min-height: 100dvh;
+        padding: 8px;
+        overflow: visible;
+    }
+    .book-page {
+        position: absolute;
+        inset: 8px;
+        width: auto;
+        height: calc(100dvh - 16px);
+        min-height: calc(100dvh - 16px);
+        padding: 14px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Preserve the existing book concept but stack the spread on phones. */
+    .jigsaw-book-page { overflow: hidden; padding: 0; }
+    .jigsaw-book-stage {
+        height: auto;
+        min-height: 100%;
+        padding: 6px;
+        overflow: visible;
+    }
+    .jigsaw-book-spread {
+        height: auto;
+        min-height: 100%;
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+    .jigsaw-book-spread::before { display: none; }
+    .jigsaw-sheet {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+    .jigsaw-intro-page {
+        min-height: 440px;
+        height: auto;
+        overflow: visible;
+    }
+    .jigsaw-game-page {
+        min-height: 620px;
+        height: auto;
+        overflow: visible;
+    }
+    .jigsaw-intro-content {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        transform: none;
+        padding: 12% 7% 8%;
+    }
+    .jigsaw-game-header { align-items: flex-start; }
+    .jigsaw-game-header h3 { font-size: clamp(24px, 7vw, 34px); }
+    .jigsaw-timer { min-width: 70px; padding: 8px 9px; }
+    .jigsaw-timer strong { font-size: 21px; }
+    .jigsaw-layout { flex: none; }
+    .jigsaw-board-wrap,
+    .jigsaw-tray { width: min(100%, 360px); }
+    .jigsaw-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .jigsaw-complete-panel,
+    .jigsaw-final-panel {
+        position: absolute;
+        inset: 5%;
+        max-width: 90%;
+        max-height: 90%;
+    }
+}
+
+/* Very small phones. */
+@media (max-width: 380px) {
+    .book-page { inset: 5px; height: calc(100dvh - 10px); min-height: calc(100dvh - 10px); padding: 10px; }
+    .jigsaw-book-stage { padding: 4px; }
+    .jigsaw-game-page { padding: 14px; }
+    .jigsaw-game-header { gap: 6px; }
+    .jigsaw-timer { min-width: 62px; }
+    .jigsaw-timer strong { font-size: 19px; }
+    .jigsaw-board-wrap,
+    .jigsaw-tray { width: 100%; }
+    .jigsaw-tray { gap: 5px; padding: 6px; }
+}
+
+/* Landscape phones: allow the game page to scroll instead of clipping. */
+@media (max-width: 900px) and (orientation: landscape) {
+    .book-page { overflow-y: auto; }
+    .jigsaw-game-page { overflow-y: auto; }
+    .jigsaw-book-spread { min-height: 620px; }
+}
+
+/* =========================
+   PHASE 7 — LITTLE THINGS
+   ========================= */
+.little-things-book-page { background:#f5efe8; padding:0; }
+.little-things-stage { width:min(1180px,92vw); height:min(86vh,790px); margin:auto; display:flex; align-items:center; justify-content:center; }
+.little-things-spread { position:relative; width:100%; height:100%; display:grid; grid-template-columns:1fr 1fr; border-radius:18px; overflow:hidden; box-shadow:0 22px 50px rgba(86,68,53,.16); }
+.little-things-spread::before { content:""; position:absolute; top:0; bottom:0; left:50%; width:28px; transform:translateX(-50%); background:linear-gradient(90deg,rgba(120,95,74,.05),rgba(120,95,74,.18),rgba(255,255,255,.65),rgba(120,95,74,.05)); pointer-events:none; z-index:5; }
+.little-sheet { min-width:0; min-height:0; position:relative; background:#fffaf4; }
+.little-sheet-left { border-radius:18px 0 0 18px; }
+.little-sheet-right { border-radius:0 18px 18px 0; }
+.little-intro-page,.little-game-page { position:relative; width:100%; height:100%; padding:clamp(26px,3.6vw,50px); }
+.little-intro-content { position:absolute; left:12%; right:12%; top:50%; transform:translateY(-50%); }
+.little-intro-content h2 { margin:12px 0 18px; font-family:Georgia,serif; font-size:clamp(38px,4vw,58px); line-height:1; color:#51463e; }
+.little-lead { max-width:420px; font-family:Georgia,serif; font-size:clamp(16px,1.45vw,20px); line-height:1.7; color:#74665c; }
+.little-score-card { margin-top:28px; padding:18px 22px; border:1px solid #e5d6c6; border-radius:18px; background:#fbf4ec; display:flex; flex-direction:column; gap:7px; max-width:340px; }
+.little-score-card strong { font-family:Georgia,serif; font-size:16px; color:#5c5048; }
+.little-score-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:7px 0; border-bottom:1px solid #eaded3; }
+.little-score-row:last-of-type { border-bottom:0; }
+.little-score-row b { font-family:Georgia,serif; font-size:24px; color:#5c5048; }
+.little-score-card span:last-child { color:#9b8a7d; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+.little-hint { max-width:410px; margin-top:18px; color:#9b8a7d; font-size:13px; line-height:1.6; }
+.little-game-page { padding:clamp(22px,2.7vw,38px); }
+.little-game-header { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.little-game-header h3 { margin:7px 0 0; font-family:Georgia,serif; font-size:clamp(25px,2.3vw,36px); color:#51463e; }
+.little-question-count { padding:8px 12px; border:1px solid #ead8c8; border-radius:12px; background:#fbf4ec; color:#8d7869; font-size:11px; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+.little-game-body { position:relative; height:calc(100% - 68px); min-height:0; }
+.little-setup { position:absolute; inset:0; height:100%; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.little-setup.is-visible { display:flex; }
+.little-setup-copy { max-width:420px; margin:0 0 18px; color:#7e7066; font-size:14px; line-height:1.6; }
+.little-player-setup-grid { width:100%; max-width:540px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.little-player-setup { padding:14px; border:1px solid #e6d8ca; border-radius:16px; background:#fcf7f1; text-align:left; }
+.little-player-badge { display:block; color:#9b8174; font-size:10px; letter-spacing:.12em; margin-bottom:8px; }
+.little-player-setup input { width:100%; border:1px solid #dfd0c2; border-radius:10px; padding:10px 11px; background:#fffdfa; color:#51463e; outline:none; }
+.little-player-setup input:focus { border-color:#d5a1a6; box-shadow:0 0 0 3px rgba(213,161,166,.12); }
+.little-color-options { display:flex; gap:8px; margin-top:10px; }
+.little-color-choice { width:24px; height:24px; padding:0; border-radius:50%; border:2px solid transparent; background:var(--choice-color); cursor:pointer; box-shadow:0 2px 7px rgba(70,55,45,.12); }
+.little-color-choice.is-selected { border-color:#5c5048; box-shadow:0 0 0 2px #fffaf4,0 0 0 3px #5c5048; }
+.little-start-button { margin-top:18px; }
+.little-countdown,.little-question-screen,.little-result-screen,.little-final-screen { position:absolute; inset:0; display:none; opacity:1; visibility:visible; pointer-events:none; }
+.little-countdown.is-visible,.little-question-screen.is-visible,.little-result-screen.is-visible,.little-final-screen.is-visible { display:flex; pointer-events:auto; }
+.little-countdown { flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.little-countdown span { font-family:Georgia,serif; font-size:clamp(72px,10vw,120px); line-height:.9; color:#b97979; animation:littleCountdownPulse .8s ease both; }
+.little-countdown small { margin-top:16px; color:#9b8174; letter-spacing:.18em; font-size:10px; }
+@keyframes littleCountdownPulse { from{opacity:0;transform:scale(.72)} to{opacity:1;transform:scale(1)} }
+.little-question-screen { flex-direction:column; }
+.little-question-top { display:grid; grid-template-columns:72px 1fr; gap:14px; align-items:center; }
+.little-timer-wrap { width:72px; height:72px; border-radius:50%; border:1px solid #ead8c8; background:#fbf4ec; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.little-timer-wrap span { color:#a18e80; font-size:8px; letter-spacing:.12em; }
+.little-timer-wrap strong { font-family:Georgia,serif; color:#51463e; font-size:26px; line-height:1; }
+.little-timer-wrap.is-low { border-color:#d99aa1; }
+.little-question-label { color:#a18e80; font-size:9px; letter-spacing:.14em; text-transform:uppercase; }
+.little-question-text-wrap h4 { margin:6px 0 0; font-family:Georgia,serif; font-weight:500; color:#51463e; font-size:clamp(20px,2vw,29px); line-height:1.18; }
+.little-player-status-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 10px; }
+.little-player-status { min-width:0; display:grid; grid-template-columns:10px minmax(0,1fr) auto; align-items:center; gap:7px; padding:8px 10px; border:1px solid #eaded3; border-radius:10px; background:#fdf9f4; font-size:10px; }
+.little-status-dot { width:8px; height:8px; border-radius:50%; background:#d4c7bd; }
+.little-player-status.is-answered .little-status-dot { background:#91a9c7; }
+.little-player-status strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#5e534b; }
+.little-player-status span:last-child { color:#9b8a7d; white-space:nowrap; }
+.little-answer-columns { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.little-answer-card { min-height:0; padding:11px; border:1px solid #e7d9cb; border-radius:15px; background:#fcf7f1; display:flex; flex-direction:column; }
+.little-answer-card-head { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:9px; }
+.little-answer-card-head strong { color:#5c5048; font-size:12px; }
+.little-answer-card-head span { color:#a18e80; font-size:9px; }
+.little-answer-buttons { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.little-answer-button { position:relative; min-height:76px; border:1px solid #e2d2c4; border-radius:12px; background:#fffdfa; color:#5c5048; cursor:pointer; padding:10px; text-align:left; transition:transform .15s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease; }
+.little-answer-button:hover { transform:translateY(-2px); border-color:#d4a3a7; box-shadow:0 7px 16px rgba(77,59,46,.09); }
+.little-answer-button .choice-letter { display:block; font-size:9px; letter-spacing:.12em; color:#aa9485; margin-bottom:7px; }
+.little-answer-button .choice-text { display:block; font-family:Georgia,serif; font-size:14px; line-height:1.25; }
+.little-answer-button.is-selected { border-color:#b97979; background:#f8e9e9; box-shadow:inset 0 0 0 1px rgba(185,121,121,.12); }
+.little-answer-card.is-locked { opacity:.82; }
+.little-answer-card.is-locked .little-answer-button { cursor:default; }
+.little-result-screen,.little-final-screen { flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; }
+.little-result-screen.is-visible,.little-final-screen.is-visible { display:flex; }
+.little-result-heart { font-size:44px; color:#d9a1a5; line-height:1; margin-bottom:8px; }
+.little-result-screen h4,.little-final-screen h4 { margin:8px 0; font-family:Georgia,serif; font-size:clamp(27px,3vw,42px); font-weight:500; color:#51463e; }
+.little-result-screen p,.little-final-screen p { max-width:390px; margin:0 0 16px; color:#7e7066; line-height:1.5; font-size:13px; }
+.little-result-answers { width:min(100%,430px); display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+.little-result-answer { padding:10px 12px; border:1px solid #e5d6c8; border-radius:11px; background:#fcf7f1; text-align:left; font-size:11px; }
+.little-result-answer strong { display:block; color:#5c5048; margin-bottom:3px; }
+.little-result-answer span { display:block; color:#8e7d70; margin-bottom:5px; }
+.little-result-answer b { font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+.little-result-answer.is-correct { border-color:#a5b79d; background:#f4f8f1; }
+.little-result-answer.is-correct b { color:#63775d; }
+.little-result-answer.is-wrong { border-color:#d9aaad; background:#fbf0f0; }
+.little-result-answer.is-wrong b { color:#a36f73; }
+.little-final-screen strong { font-family:Georgia,serif; font-size:clamp(48px,6vw,72px); color:#51463e; margin:5px 0; display:flex; flex-direction:column; gap:8px; }
+.little-final-screen strong span { font-family:Georgia,serif; font-size:clamp(28px,3.4vw,46px); }
+.little-final-screen .next-page { display:block; }
+
+@media (max-width:1100px) {
+    .little-game-page { padding:24px; }
+    .little-player-setup-grid { max-width:500px; }
+    .little-question-top { grid-template-columns:64px 1fr; }
+    .little-timer-wrap { width:64px; height:64px; }
+}
+@media (max-width:820px) and (min-width:601px) {
+    .app { padding:12px; }
+    .book-page { inset:12px; height:calc(100dvh - 24px); }
+    .little-things-stage { width:94vw; height:86vh; }
+    .little-intro-content { left:8%; right:8%; }
+    .little-game-page { padding:18px; }
+    .little-game-header h3 { font-size:24px; }
+    .little-question-text-wrap h4 { font-size:21px; }
+    .little-answer-button { min-height:68px; }
+}
+@media (max-width:600px) {
+    .little-things-book-page { overflow:hidden; padding:0; }
+    .little-things-stage { width:100%; height:auto; min-height:100%; padding:6px; overflow:visible; }
+    .little-things-spread { height:auto; min-height:100%; grid-template-columns:1fr; overflow:visible; }
+    .little-things-spread::before { display:none; }
+    .little-sheet { height:auto; min-height:0; }
+    .little-intro-page { min-height:410px; height:auto; }
+    .little-game-page { min-height:690px; height:auto; }
+    .little-intro-content { position:relative; top:auto; left:auto; right:auto; transform:none; padding:10% 7% 7%; }
+    .little-game-body { height:620px; }
+    .little-player-setup-grid { grid-template-columns:1fr 1fr; gap:8px; }
+    .little-player-setup { padding:10px; }
+    .little-question-top { grid-template-columns:58px 1fr; gap:9px; }
+    .little-timer-wrap { width:58px; height:58px; }
+    .little-timer-wrap strong { font-size:22px; }
+    .little-question-text-wrap h4 { font-size:20px; }
+    .little-player-status-row { grid-template-columns:1fr 1fr; }
+    .little-player-status { grid-template-columns:8px minmax(0,1fr); }
+    .little-player-status span:last-child { grid-column:2; }
+    .little-answer-columns { grid-template-columns:1fr; overflow:auto; }
+    .little-answer-card { min-height:145px; }
+    .little-answer-buttons { grid-template-columns:1fr 1fr; }
+    .little-result-answers { grid-template-columns:1fr; }
+}
+@media (max-width:380px) {
+    .little-game-page { padding:14px; }
+    .little-game-body { height:650px; }
+    .little-player-setup-grid { grid-template-columns:1fr; }
+    .little-answer-button { min-height:70px; }
+}
+@media (max-width:900px) and (orientation:landscape) {
+    .little-things-book-page { overflow-y:auto; }
+    .little-things-spread { min-height:700px; }
+}
+
+
+/* =========================
+   PHASE 8 — MY LETTER
+   ========================= */
+.letter-book-page {
+    padding: 0;
+    background: #f5efe8;
+    overflow: hidden;
+}
+
+.letter-spread {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1e9e1;
+}
+
+.letter-spread::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, transparent, rgba(117,96,82,.16) 12%, rgba(117,96,82,.16) 88%, transparent);
+    pointer-events: none;
+}
+
+.letter-sheet {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #fffdf9;
+    box-shadow: inset 0 0 45px rgba(120,95,76,.035);
+}
+
+.letter-intro-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(28px, 5vw, 72px);
+}
+
+.letter-intro-page::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(205,184,164,.35);
+    pointer-events: none;
+}
+
+.letter-chapter {
+    position: absolute;
+    top: clamp(24px, 4vh, 42px);
+    left: clamp(28px, 4vw, 52px);
+    color: #a18d7d;
+    font: 10px/1 Arial, Helvetica, sans-serif;
+    letter-spacing: .24em;
+}
+
+.letter-intro-content {
+    position: relative;
+    z-index: 1;
+    max-width: 390px;
+    text-align: center;
+}
+
+.letter-symbol {
+    display: block;
+    margin-bottom: 18px;
+    color: #d4a2a4;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.letter-intro-content h2 {
+    margin: 0;
+    color: #554c46;
+    font-size: clamp(40px, 5vw, 68px);
+    font-weight: 500;
+    line-height: 1;
+}
+
+.letter-lead {
+    margin: 20px 0 12px;
+    color: #766b63;
+    font-size: clamp(16px, 1.7vw, 20px);
+    line-height: 1.55;
+}
+
+.letter-intro-copy {
+    margin: 0 auto;
+    max-width: 330px;
+    color: #9a8d83;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.letter-rule {
+    width: 58px;
+    height: 1px;
+    margin: 28px auto 18px;
+    background: #d7c3b1;
+}
+
+.letter-page-caption {
+    color: #aa9888;
+    font: 9px/1 Arial, Helvetica, sans-serif;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.letter-main-page {
+    padding: clamp(28px, 4vw, 54px) clamp(28px, 5vw, 68px) clamp(26px, 4vw, 46px);
+}
+
+.letter-paper-inner {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(4px, 1vw, 10px);
+}
+
+.letter-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eaded2;
+    color: #ad9b8b;
+    font: 8px/1.2 Arial, Helvetica, sans-serif;
+    letter-spacing: .16em;
+}
+
+.letter-body {
+    width: min(100%, 600px);
+    margin: auto;
+    color: #685e57;
+    font-size: clamp(13px, 1.35vw, 16px);
+    line-height: 1.8;
+}
+
+.letter-body p {
+    margin: 0 0 16px;
+}
+
+.letter-greeting {
+    margin-bottom: 20px !important;
+    color: #514943;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(22px, 2.3vw, 29px);
+}
+
+.letter-signature {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: #8c7d71;
+    font-size: 12px;
+}
+
+.letter-signature strong {
+    color: #5d514a;
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.letter-footer-note {
+    margin-top: auto;
+    padding-top: 14px;
+    color: #b09d8c;
+    text-align: center;
+    font: 8px/1.4 Arial, Helvetica, sans-serif;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.letter-page-number {
+    position: absolute;
+    right: clamp(24px, 4vw, 52px);
+    bottom: clamp(18px, 3vh, 30px);
+    color: #aa9685;
+    font: 10px/1 Arial, Helvetica, sans-serif;
+    letter-spacing: .18em;
+}
+
+.letter-main-page .letter-page-number {
+    right: clamp(18px, 2.5vw, 32px);
+}
+
+.letter-continue {
+    position: absolute;
+    z-index: 5;
+    right: clamp(24px, 4vw, 52px);
+    bottom: clamp(16px, 3vh, 28px);
+    margin: 0;
+    padding: 9px 16px;
+    border-color: rgba(185,121,121,.34);
+    background: rgba(255,253,249,.92);
+    font-size: 11px;
+}
+
+.letter-book-page.active .letter-intro-content {
+    animation: letterRiseIn 620ms ease both;
+}
+
+.letter-book-page.active .letter-body {
+    animation: letterTextIn 720ms 90ms ease both;
+}
+
+@keyframes letterRiseIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes letterTextIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+    .letter-book-page { overflow-y: auto; }
+    .letter-spread {
+        min-height: 100%;
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+    .letter-spread::before { display: none; }
+    .letter-sheet { min-height: 48vh; }
+    .letter-intro-page { min-height: 430px; }
+    .letter-main-page { min-height: 650px; padding: 28px 24px 62px; }
+    .letter-main-page .letter-page-number { bottom: 20px; }
+    .letter-continue { right: 24px; bottom: 14px; }
+    .letter-body { font-size: 14px; line-height: 1.72; }
+}
+
+@media (max-width: 420px) {
+    .letter-intro-page { min-height: 390px; padding: 26px 22px; }
+    .letter-main-page { min-height: 700px; }
+    .letter-meta { font-size: 7px; }
+    .letter-intro-content h2 { font-size: 42px; }
+    .letter-body { font-size: 13px; }
+}
+
+
+/* =========================
+   PHASE 9 — FINAL SURPRISE
+   ========================= */
+.final-surprise-book-page {
+    padding: 0;
+    background: #f5efe8;
+    overflow: hidden;
+}
+
+.final-surprise-spread {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1e9e1;
+}
+
+.final-surprise-spread::before {
+    content: "";
+    position: absolute;
+    z-index: 8;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, transparent, rgba(117,96,82,.16) 12%, rgba(117,96,82,.16) 88%, transparent);
+    pointer-events: none;
+}
+
+.final-surprise-sheet {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #fffdf9;
+    box-shadow: inset 0 0 45px rgba(120,95,76,.035);
+}
+
+.final-journey-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(28px, 5vw, 72px);
+}
+
+.final-journey-page::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(205,184,164,.35);
+    pointer-events: none;
+}
+
+.final-chapter {
+    position: absolute;
+    top: clamp(24px, 4vh, 42px);
+    left: clamp(28px, 4vw, 52px);
+    color: #a18d7d;
+    font: 10px/1 Arial, Helvetica, sans-serif;
+    letter-spacing: .24em;
+}
+
+.final-journey-content {
+    position: relative;
+    z-index: 1;
+    max-width: 390px;
+    text-align: center;
+}
+
+.final-heart {
+    display: block;
+    margin-bottom: 18px;
+    color: #d4a2a4;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.final-journey-content h2 {
+    margin: 0;
+    color: #554c46;
+    font-size: clamp(40px, 5vw, 68px);
+    line-height: .98;
+    font-weight: 400;
+}
+
+.final-journey-lead {
+    margin: 24px auto 16px;
+    color: #766b63;
+    font-size: clamp(17px, 2vw, 21px);
+    line-height: 1.55;
+}
+
+.final-journey-content p:not(.final-journey-lead) {
+    margin: 0 auto;
+    max-width: 330px;
+    color: #9a8c80;
+    font: 13px/1.8 Arial, Helvetica, sans-serif;
+}
+
+.final-rule {
+    width: 80px;
+    height: 1px;
+    margin: 26px auto 14px;
+    background: rgba(185,121,121,.4);
+}
+
+.final-caption {
+    color: #b09d8c;
+    font: 9px/1.4 Arial, Helvetica, sans-serif;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.final-page-number {
+    position: absolute;
+    right: clamp(18px, 2.5vw, 32px);
+    bottom: clamp(18px, 3vh, 30px);
+    color: #aa9685;
+    font: 10px/1 Arial, Helvetica, sans-serif;
+    letter-spacing: .18em;
+}
+
+.final-gift-page {
+    padding: clamp(28px, 4vw, 52px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.final-gift-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 24px;
+    transition: opacity 420ms ease, transform 420ms ease;
+}
+
+.final-gift-scene.is-hidden {
+    opacity: 0;
+    transform: scale(.94) translateY(8px);
+    pointer-events: none;
+}
+
+.gift-box {
+    position: relative;
+    width: clamp(130px, 18vw, 190px);
+    height: clamp(125px, 17vw, 180px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transform-origin: 50% 82%;
+}
+
+.gift-box:hover {
+    background: transparent;
+    color: inherit;
+    transform: translateY(-2px);
+}
+
+.gift-box:focus-visible {
+    outline: 2px solid rgba(185,121,121,.55);
+    outline-offset: 8px;
+    border-radius: 12px;
+}
+
+.gift-body {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 6%;
+    height: 62%;
+    border-radius: 8px 8px 12px 12px;
+    background: linear-gradient(135deg, #e7b5b3, #d69a9b);
+    box-shadow: 0 16px 28px rgba(100,70,60,.14);
+}
+
+.gift-lid {
+    position: absolute;
+    z-index: 3;
+    left: 4%;
+    right: 4%;
+    top: 17%;
+    height: 24%;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #efc5c2, #dba2a3);
+    box-shadow: 0 8px 14px rgba(100,70,60,.12);
+    transform-origin: 12% 88%;
+    transition: transform 620ms cubic-bezier(.22,.7,.22,1), opacity 380ms ease;
+}
+
+.gift-ribbon {
+    position: absolute;
+    z-index: 4;
+    background: #f7e7d8;
+    pointer-events: none;
+}
+
+.gift-ribbon-vertical {
+    left: 43%;
+    top: 17%;
+    bottom: 6%;
+    width: 14%;
+}
+
+.gift-ribbon-horizontal {
+    left: 8%;
+    right: 8%;
+    top: 40%;
+    height: 13%;
+}
+
+.gift-bow {
+    position: absolute;
+    z-index: 5;
+    top: 5%;
+    width: 34%;
+    height: 23%;
+    border: 10px solid #f7e7d8;
+    background: transparent;
+    border-radius: 55% 45% 55% 45%;
+}
+
+.gift-bow-left {
+    left: 18%;
+    transform: rotate(-25deg);
+}
+
+.gift-bow-right {
+    right: 18%;
+    transform: rotate(25deg);
+}
+
+.gift-hint {
+    margin: 18px 0 0;
+    color: #9a887b;
+    font: 10px/1.4 Arial, Helvetica, sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.gift-box:not(.is-open) {
+    animation: giftShake 2.8s ease-in-out infinite;
+}
+
+@keyframes giftShake {
+    0%, 72%, 100% { transform: rotate(0deg); }
+    75% { transform: rotate(-3deg); }
+    78% { transform: rotate(3deg); }
+    81% { transform: rotate(-2.5deg); }
+    84% { transform: rotate(2.5deg); }
+    87% { transform: rotate(0deg); }
+}
+
+.gift-box.is-open {
+    animation: none;
+}
+
+.gift-box.is-open .gift-lid {
+    transform: rotate(-32deg) translate(-8%, -34%);
+}
+
+.gift-box.is-open .gift-bow {
+    opacity: 0;
+    transform: translateY(-18px) scale(.82);
+    transition: opacity 300ms ease, transform 520ms ease;
+}
+
+.gift-box.is-open .gift-hint {
+    opacity: 0;
+}
+
+.final-reveal {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: clamp(24px, 3.2vw, 38px) clamp(18px, 3vw, 34px) clamp(52px, 7vh, 72px);
+    opacity: 0;
+    transform: translateY(18px) scale(.98);
+    pointer-events: none;
+    transition: opacity 620ms ease 180ms, transform 620ms ease 180ms;
+}
+
+.final-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.final-photo-frame {
+    width: 100%;
+    height: min(62%, 440px);
+    min-height: 0;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid rgba(210,190,174,.55);
+    box-shadow: 0 14px 30px rgba(90,70,60,.11);
+    transform: rotate(-.5deg);
+}
+
+.final-photo-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #eee4da;
+}
+
+.anniversary-message {
+    margin-top: clamp(18px, 3vh, 28px);
+    text-align: center;
+    color: #9c8177;
+}
+
+.anniversary-message span {
+    display: block;
+    font: 10px/1.2 Arial, Helvetica, sans-serif;
+    letter-spacing: .22em;
+}
+
+.anniversary-message strong {
+    display: block;
+    margin-top: 5px;
+    color: #574b46;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1;
+    font-weight: 400;
+    letter-spacing: .03em;
+}
+
+.anniversary-message small {
+    display: block;
+    margin-top: 7px;
+    color: #d39fa2;
+    font-size: 18px;
+}
+
+.final-restart {
+    position: absolute;
+    z-index: 10;
+    left: clamp(18px, 2.5vw, 30px);
+    bottom: clamp(16px, 2.5vh, 26px);
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid rgba(185,121,121,.25);
+    border-radius: 999px;
+    background: rgba(255,253,249,.82);
+    color: #a08d80;
+    font: 9px/1 Arial, Helvetica, sans-serif;
+    letter-spacing: .08em;
+}
+
+.final-restart:hover {
+    background: rgba(235,205,197,.7);
+    color: #705d55;
+    transform: translateY(-1px);
+}
+
+.final-surprise-book-page.active .final-journey-content {
+    animation: finalJourneyRise 650ms ease both;
+}
+
+@keyframes finalJourneyRise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+    .final-surprise-book-page { overflow-y: auto; }
+    .final-surprise-spread {
+        min-height: 100%;
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+    .final-surprise-spread::before { display: none; }
+    .final-surprise-sheet { min-height: 48vh; }
+    .final-journey-page { min-height: 430px; }
+    .final-gift-page { min-height: 650px; padding: 24px; }
+    .final-reveal { padding-bottom: 58px; }
+    .final-photo-frame { height: min(58%, 390px); }
+}
+
+@media (max-width: 420px) {
+    .final-journey-page { min-height: 390px; padding: 26px 22px; }
+    .final-gift-page { min-height: 650px; }
+    .final-photo-frame { height: 52%; }
+    .anniversary-message strong { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gift-box:not(.is-open),
+    .final-surprise-book-page.active .final-journey-content {
+        animation: none;
+    }
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE FINAL FIX
+   Keep desktop/tablet layouts unchanged.
+   On phones, every chapter becomes a naturally scrollable
+   vertical book page so no content is clipped by the viewport.
+   ========================================================= */
+@media (max-width: 600px) {
+    /* The page itself is the only viewport; inner spreads may grow. */
+    .book-page {
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+    }
+
+    /* -------------------------
+       Phase 4 — Our Story
+       ------------------------- */
+    .story-book-page {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 0 !important;
+    }
+
+    .story-book-stage {
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        padding: 14px 10px 28px;
+    }
+
+    .story-book-spread {
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        display: block;
+        transform: none;
+    }
+
+    .story-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .story-intro {
+        min-height: 0 !important;
+        height: auto;
+        overflow: visible;
+        padding: 34px 22px 54px;
+    }
+
+    .story-intro-content {
+        width: 100%;
+        margin: 0;
+    }
+
+    .story-intro h2 { font-size: clamp(38px, 11vw, 50px); }
+    .story-intro-lead { font-size: 15px; line-height: 1.65; }
+    .story-counter-card { margin-top: 24px; }
+
+    .story-timeline-page {
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        overflow: visible;
+        padding: 30px 22px 70px;
+    }
+
+    .story-timeline {
+        padding-left: 46px;
+    }
+
+    /* -------------------------
+       Phase 5 — Our Memories
+       ------------------------- */
+    .memories-book-page {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 0 !important;
+    }
+
+    .memories-book-stage {
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        padding: 14px 10px 34px;
+    }
+
+    .memories-book-spread {
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        display: block;
+        transform: none;
+    }
+
+    .memories-sheet {
+        width: 100%;
+        height: 620px;
+        min-height: 620px;
+        overflow: hidden;
+    }
+
+    /* -------------------------
+       Phase 6 — Jigsaw
+       Main mobile bug: the parent had overflow:hidden while the
+       stacked game content was taller than the viewport.
+       ------------------------- */
+    .jigsaw-book-page {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 0 !important;
+    }
+
+    .jigsaw-book-stage {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 10px 8px 34px;
+    }
+
+    .jigsaw-book-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        display: block;
+        overflow: visible;
+        transform: none;
+    }
+
+    .jigsaw-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .jigsaw-intro-page {
+        min-height: 0;
+        height: auto;
+        padding: 34px 22px 48px;
+    }
+
+    .jigsaw-intro-content {
+        width: 100%;
+        padding: 0;
+    }
+
+    .jigsaw-intro-content h2 {
+        font-size: clamp(34px, 10vw, 48px);
+    }
+
+    .jigsaw-score-card {
+        max-width: none;
+        margin-top: 22px;
+    }
+
+    .jigsaw-game-page {
+        min-height: 0;
+        height: auto;
+        padding: 24px 16px 54px;
+        overflow: visible;
+    }
+
+    .jigsaw-game-header h3 {
+        font-size: clamp(22px, 7vw, 32px);
+        line-height: 1.05;
+    }
+
+    .jigsaw-status {
+        margin: 12px 0;
+        line-height: 1.45;
+    }
+
+    .jigsaw-layout {
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .jigsaw-board-wrap,
+    .jigsaw-tray {
+        width: min(100%, 360px);
+        max-width: 100%;
+    }
+
+    .jigsaw-board {
+        width: 100%;
+        max-width: 360px;
+    }
+
+    .jigsaw-tray {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        padding: 7px;
+    }
+
+    .jigsaw-complete-panel,
+    .jigsaw-final-panel {
+        position: absolute;
+        inset: 5%;
+        max-width: 90%;
+        max-height: calc(100% - 32px);
+        overflow-y: auto;
+        padding: 22px 18px;
+    }
+
+    /* -------------------------
+       Phase 7 — Little Things
+       ------------------------- */
+    .little-things-book-page {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 0 !important;
+    }
+
+    .little-things-stage {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 10px 8px 34px;
+    }
+
+    .little-things-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        display: block;
+        overflow: visible;
+    }
+
+    .little-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .little-intro-page {
+        min-height: 0;
+        height: auto;
+        padding: 34px 22px 48px;
+    }
+
+    .little-intro-content {
+        width: 100%;
+        padding: 0;
+    }
+
+    .little-game-page {
+        min-height: 0;
+        height: auto;
+        padding: 22px 16px 54px;
+        overflow: visible;
+    }
+
+    .little-game-body {
+        height: auto;
+        min-height: 0;
+    }
+
+    .little-setup,
+    .little-countdown,
+    .little-question-screen,
+    .little-result-screen,
+    .little-final-screen {
+        position: relative;
+        inset: auto;
+        min-height: 560px;
+    }
+
+    .little-question-screen {
+        min-height: 0;
+    }
+
+    .little-answer-columns {
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .little-answer-card {
+        min-height: 145px;
+    }
+
+    /* -------------------------
+       Phase 8 — My Letter
+       ------------------------- */
+    .letter-book-page {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 0 !important;
+    }
+
+    .letter-spread {
+        width: 100%;
+        min-height: 0;
+    }
+
+    .letter-sheet {
+        width: 100%;
+    }
+
+    /* -------------------------
+       Phase 9 — Final Surprise
+       ------------------------- */
+    .final-surprise-book-page {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 0 !important;
+    }
+
+    .final-surprise-spread {
+        width: 100%;
+        min-height: 0;
+    }
+
+    .final-surprise-sheet {
+        width: 100%;
+    }
+
+    .final-journey-page {
+        min-height: 0;
+        padding: 42px 24px 58px;
+    }
+
+    .final-gift-page {
+        min-height: 720px;
+        padding: 24px 18px 58px;
+    }
+
+    .final-reveal {
+        padding: 28px 14px 62px;
+    }
+
+    .final-photo-frame {
+        width: 100%;
+        height: 390px;
+        min-height: 0;
+    }
+
+    .anniversary-message strong {
+        font-size: clamp(28px, 9vw, 40px);
+    }
+}
+
+@media (max-width: 380px) {
+    .jigsaw-game-page,
+    .little-game-page {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .jigsaw-board-wrap,
+    .jigsaw-tray {
+        width: 100%;
+    }
+
+    .little-player-setup-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .final-photo-frame {
+        height: 330px;
+    }
+}
+
+/* =========================================================
+   MOBILE V2 — DEVICE-FIRST LAYOUT PASS
+   Rebuild the phone layout as a single vertical book flow.
+   Desktop/tablet rules above remain unchanged.
+   ========================================================= */
+@media (max-width: 600px) {
+    html, body {
+        width: 100%;
+        min-height: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        overflow-y: auto;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    .app {
+        display: block;
+        width: 100%;
+        min-height: 100dvh;
+        padding: 8px;
+        overflow: visible;
+    }
+
+    .book-page {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        left: 8px;
+        bottom: auto;
+        width: auto;
+        height: auto;
+        min-height: calc(100dvh - 16px);
+        max-height: calc(100dvh - 16px);
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+
+    .page-indicator {
+        right: 12px;
+        bottom: 8px;
+        font-size: 10px;
+    }
+
+    /* ---------- Cover ---------- */
+    .book-page-cover {
+        min-height: calc(100dvh - 16px);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+    }
+
+    .cover-wrap {
+        width: min(300px, 78vw);
+    }
+
+    .book-scene {
+        width: 100%;
+    }
+
+    .cover-inner {
+        padding: 20px;
+    }
+
+    .cover-inner h1 {
+        font-size: clamp(30px, 9vw, 44px);
+        line-height: 1.05;
+    }
+
+    .cover-inner p {
+        font-size: 13px;
+    }
+
+    .password-modal {
+        position: absolute;
+        padding: 16px;
+        overflow-y: auto;
+    }
+
+    .password-card {
+        width: min(360px, 100%);
+        padding: 34px 20px 24px;
+    }
+
+    /* ---------- Story ---------- */
+    .story-book-page {
+        background: #f4eee7;
+        padding: 0;
+    }
+
+    .story-book-stage,
+    .story-book-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+    }
+
+    .story-book-stage {
+        padding: 10px 8px 30px;
+    }
+
+    .story-book-spread {
+        display: block;
+        transform: none;
+        filter: drop-shadow(0 18px 24px rgba(110,91,76,.12));
+    }
+
+    .story-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .story-intro {
+        min-height: 0 !important;
+        height: auto;
+        padding: 42px 22px 58px;
+        overflow: visible;
+    }
+
+    .story-intro-content {
+        width: 100%;
+        margin: 0;
+        transform: none;
+    }
+
+    .story-intro h2 {
+        font-size: clamp(38px, 11vw, 50px);
+    }
+
+    .story-counter {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px 8px;
+    }
+
+    .story-counter-card {
+        padding: 16px 12px;
+    }
+
+    .story-timeline-page {
+        height: auto;
+        min-height: 0;
+        padding: 34px 22px 72px;
+        overflow: visible;
+    }
+
+    .story-timeline {
+        padding-left: 44px;
+    }
+
+    .story-continue {
+        padding: 10px 0 0;
+        justify-content: center;
+    }
+
+    /* ---------- Memories ---------- */
+    .memories-book-page {
+        background: #f4eee7;
+        padding: 0;
+    }
+
+    .memories-book-stage,
+    .memories-book-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+    }
+
+    .memories-book-stage {
+        padding: 10px 8px 34px;
+    }
+
+    .memories-book-spread {
+        display: block;
+        transform: none;
+        filter: drop-shadow(0 18px 24px rgba(110,91,76,.12));
+    }
+
+    .memories-sheet {
+        width: 100%;
+        height: 640px;
+        min-height: 640px;
+        overflow: hidden;
+    }
+
+    .memories-caption {
+        left: 7%;
+        right: 7%;
+        bottom: 6%;
+        padding: 11px 13px;
+    }
+
+    .memories-caption h2 {
+        font-size: 30px;
+    }
+
+    .memories-caption p {
+        font-size: 11px;
+    }
+
+    .memories-continue {
+        left: 7%;
+        bottom: 1.8%;
+    }
+
+    /* ---------- Jigsaw ---------- */
+    .jigsaw-book-page {
+        background: #f5efe8;
+        padding: 0;
+    }
+
+    .jigsaw-book-stage,
+    .jigsaw-book-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+    }
+
+    .jigsaw-book-stage {
+        padding: 8px 6px 34px;
+    }
+
+    .jigsaw-book-spread {
+        display: block;
+        overflow: visible;
+        transform: none;
+    }
+
+    .jigsaw-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .jigsaw-intro-page {
+        min-height: 430px;
+        height: auto;
+        padding: 38px 22px 50px;
+    }
+
+    .jigsaw-intro-content {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        padding: 0;
+        transform: none;
+    }
+
+    .jigsaw-intro-content h2 {
+        font-size: clamp(34px, 10vw, 48px);
+    }
+
+    .jigsaw-game-page {
+        min-height: 0;
+        height: auto;
+        padding: 24px 14px 58px;
+        overflow: visible;
+    }
+
+    .jigsaw-game-header {
+        gap: 8px;
+    }
+
+    .jigsaw-game-header h3 {
+        font-size: clamp(22px, 7vw, 31px);
+    }
+
+    .jigsaw-timer {
+        min-width: 64px;
+        padding: 7px 8px;
+    }
+
+    .jigsaw-timer strong {
+        font-size: 20px;
+    }
+
+    .jigsaw-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        height: auto;
+        gap: 14px;
+    }
+
+    .jigsaw-board-wrap,
+    .jigsaw-tray {
+        width: min(320px, 100%);
+        max-width: 320px;
+    }
+
+    .jigsaw-board {
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .jigsaw-tray {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        padding: 7px;
+    }
+
+    .jigsaw-piece {
+        border-radius: 8px;
+    }
+
+    .jigsaw-complete-panel,
+    .jigsaw-final-panel {
+        position: absolute;
+        inset: 6%;
+        max-width: 88%;
+        max-height: 88%;
+        overflow-y: auto;
+        padding: 20px 16px;
+    }
+
+    /* ---------- Little Things ---------- */
+    .little-things-book-page {
+        background: #f5efe8;
+        padding: 0;
+    }
+
+    .little-things-stage,
+    .little-things-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+    }
+
+    .little-things-stage {
+        padding: 8px 6px 34px;
+    }
+
+    .little-things-spread {
+        display: block;
+        overflow: visible;
+    }
+
+    .little-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .little-intro-page {
+        min-height: 430px;
+        height: auto;
+        padding: 38px 22px 50px;
+    }
+
+    .little-intro-content {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        padding: 0;
+        transform: none;
+    }
+
+    .little-game-page {
+        min-height: 0;
+        height: auto;
+        padding: 22px 14px 58px;
+        overflow: visible;
+    }
+
+    .little-game-body {
+        height: auto;
+        min-height: 0;
+    }
+
+    .little-setup,
+    .little-countdown,
+    .little-question-screen,
+    .little-result-screen,
+    .little-final-screen {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-height: 560px;
+    }
+
+    .little-setup {
+        justify-content: flex-start;
+        padding-top: 24px;
+    }
+
+    .little-player-setup-grid {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .little-question-screen {
+        min-height: 720px;
+        justify-content: flex-start;
+    }
+
+    .little-question-top {
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .little-timer-wrap {
+        width: 56px;
+        height: 56px;
+    }
+
+    .little-player-status-row {
+        grid-template-columns: 1fr;
+    }
+
+    .little-answer-columns {
+        flex: none;
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+
+    .little-answer-card {
+        min-height: 150px;
+    }
+
+    .little-answer-buttons {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .little-result-screen,
+    .little-final-screen {
+        min-height: 560px;
+    }
+
+    /* ---------- My Letter ---------- */
+    .letter-book-page {
+        background: #f5efe8;
+        padding: 0;
+    }
+
+    .letter-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        display: block;
+    }
+
+    .letter-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .letter-intro-page {
+        min-height: 430px;
+        height: auto;
+        padding: 42px 22px 58px;
+    }
+
+    .letter-main-page {
+        min-height: 700px;
+        height: auto;
+        padding: 30px 22px 76px;
+    }
+
+    .letter-paper-inner {
+        height: auto;
+        min-height: 0;
+    }
+
+    .letter-body {
+        width: 100%;
+        margin: 28px 0 0;
+        font-size: 14px;
+        line-height: 1.72;
+    }
+
+    .letter-footer-note {
+        margin-top: 24px;
+    }
+
+    .letter-continue {
+        right: 20px;
+        bottom: 18px;
+    }
+
+    /* ---------- Final Surprise ---------- */
+    .final-surprise-book-page {
+        background: #f5efe8;
+        padding: 0;
+    }
+
+    .final-surprise-spread {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        display: block;
+    }
+
+    .final-surprise-sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .final-journey-page {
+        min-height: 430px;
+        padding: 42px 24px 58px;
+    }
+
+    .final-journey-content {
+        width: 100%;
+        max-width: 330px;
+    }
+
+    .final-journey-content h2 {
+        font-size: clamp(38px, 11vw, 52px);
+    }
+
+    .final-gift-page {
+        min-height: 720px;
+        padding: 24px 18px 70px;
+    }
+
+    .final-gift-scene {
+        position: relative;
+        inset: auto;
+        min-height: 620px;
+        justify-content: center;
+        padding: 40px 0 80px;
+    }
+
+    .gift-box {
+        width: 150px;
+        height: 145px;
+    }
+
+    .final-reveal {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 28px 12px 76px;
+    }
+
+    .final-photo-frame {
+        width: min(320px, 100%);
+        height: 350px;
+        margin: 0 auto;
+    }
+
+    .anniversary-message {
+        margin-top: 18px;
+    }
+
+    .anniversary-message strong {
+        font-size: clamp(28px, 9vw, 40px);
+    }
+
+    .final-restart {
+        left: 16px;
+        bottom: 18px;
+    }
+}
+
+@media (max-width: 380px) {
+    .book-page {
+        top: 5px;
+        right: 5px;
+        left: 5px;
+        min-height: calc(100dvh - 10px);
+        max-height: calc(100dvh - 10px);
+    }
+
+    .cover-wrap {
+        width: min(275px, 78vw);
+    }
+
+    .story-intro,
+    .letter-intro-page,
+    .final-journey-page {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .jigsaw-game-page,
+    .little-game-page {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .jigsaw-board-wrap,
+    .jigsaw-tray {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .little-answer-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .final-photo-frame {
+        height: 320px;
+    }
+}
+
+
+/* =========================================================
+   MEMORY LIGHTBOX — MOBILE DEVICE FIX
+   The modal lives outside transformed .book-page elements so
+   the image + memory details stay together on the real viewport.
+   ========================================================= */
+.memory-modal {
+    z-index: 9999;
+}
+
+@media (max-width: 600px) {
+    .memory-modal {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        min-height: 100svh;
+        padding: max(12px, env(safe-area-inset-top))
+                 12px
+                 max(12px, env(safe-area-inset-bottom));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .memory-modal-card {
+        width: min(100%, 360px);
+        max-width: 360px;
+        max-height: calc(100dvh - 24px);
+        margin: 0;
+        padding: 12px;
+        display: block;
+        overflow: hidden;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 18px;
+    }
+
+    .memory-modal-image-wrap {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 9 / 7;
+        border-radius: 12px;
+    }
+
+    .memory-modal-image-wrap img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: cover;
+    }
+
+
+    .memory-modal-close {
+        top: 10px;
+        right: 10px;
+        width: 32px;
+        height: 32px;
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 380px) {
+    .memory-modal {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .memory-modal-card {
+        width: min(100%, 350px);
+        max-height: calc(100dvh - 18px);
+        padding: 14px;
+        gap: 12px;
+    }
+
+}
+
+/* =========================================================
+   MOBILE FIX - phones only (desktop rules are not changed)
+   ========================================================= */
+
+/* Portrait: give the caption and button their own space under photo 6 */
+@media (max-width: 600px) {
+    .memories-sheet-right { height: 780px; min-height: 780px; }
+    .memories-sheet-right .memories-gallery { bottom: 190px; }
+    .memories-sheet-right .memories-caption { top: auto; bottom: 92px; }
+    .memories-sheet-right .memories-continue { left: 0; right: 0; bottom: 30px; text-align: center; }
+    .memories-sheet-right .memories-continue .paper-button { margin: 0; }
+}
+
+/* Landscape phones: short screen + touch */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    /* Cover: size the book by screen height */
+    .book-page-cover .cover-wrap { width: min(200px, 30vw, 52vh); }
+    .book-page-cover .cover-inner { padding: 12px; }
+    .book-page-cover .cover-inner h1 { font-size: 26px; }
+    .book-page-cover .cover-inner p { font-size: 11px; }
+
+    /* Keep the two-page book, make it taller and let the page scroll */
+    .story-book-page,
+    .memories-book-page,
+    .letter-book-page,
+    .final-surprise-book-page { overflow-y: auto; }
+
+    .book-page .story-book-stage,
+    .book-page .memories-book-stage { height: 600px; min-height: 600px; }
+
+    .book-page .letter-spread,
+    .book-page .final-surprise-spread { height: 640px; min-height: 640px; }
+
+    /* Memory popup: photo and text side by side, inside the screen */
+    .memory-modal { padding: 12px; }
+    .memory-modal .memory-modal-card {
+        width: min(760px, 100%);
+        max-height: calc(100dvh - 24px);
+        padding: 12px;
+    }
+    .memory-modal .memory-modal-image-wrap {
+        width: 100%;
+        aspect-ratio: 9 / 7;
+        max-height: calc(100dvh - 54px);
+    }
+
+    .memory-modal .memory-modal-image-wrap img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+    }
+}
+
+/* Portrait: keep letter page number clear of the Continue button */
+@media (max-width: 600px) {
+    .letter-main-page .letter-page-number { right: auto; left: 24px; }
+}
+
+/* =========================================================
+   REAL PHOTOS - show the whole photo, never stretch or crop
+   ========================================================= */
+.memory-photo img,
+.final-photo-frame img { object-fit: contain !important; }
+
+/* Memory popup: one 3:4 frame for every photo, sized to fit the screen */
+#memory-modal .memory-modal-card {
+    display: block;
+    width: min(84vw, 440px, calc(68dvh * 0.75));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    padding: 12px;
+    overflow: hidden;
+}
+#memory-modal .memory-modal-image-wrap {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 3 / 4;
+}
+#memory-modal .memory-modal-image-wrap img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+}
+
+/* Puzzle: board and pieces follow the shape of the current photo */
+#page-4 #jigsaw-board {
+    width: min(100%, 420px, calc(300px * var(--photo-ratio, 1.5)));
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: var(--photo-ratio, 1.5);
+}
+#page-4 #jigsaw-tray .jigsaw-piece {
+    width: auto;
+    height: 84px;
+    min-height: 0;
+    max-width: 100%;
+    justify-self: center;
+    aspect-ratio: var(--piece-ratio, 1);
+}
+
+/* Final photo is tall (9:16), so its frame is tall too */
+#page-7 .final-photo-frame {
+    width: auto !important;
+    height: min(56vh, 460px) !important;
+    max-width: 90%;
+    aspect-ratio: 9 / 16 !important;
+}
+
+/* Bigger puzzle pieces on phones */
+@media (max-width: 600px) {
+    #page-4 #jigsaw-tray .jigsaw-piece { height: 108px; }
+}
+
+/* Computer screens: keep the whole puzzle inside the book page */
+@media (min-width: 681px) and (pointer: fine) {
+    #page-4 #jigsaw-board { width: min(100%, 420px, calc(min(300px, 31vh) * var(--photo-ratio, 1.5))); }
+    #page-4 #jigsaw-tray .jigsaw-piece { height: min(84px, 9vh); }
+}
+
+/* Photo 6 sits fully above the "Our Memories" title box (it was partly hidden) */
+@media (min-width: 601px) {
+    .memories-sheet-right .memory-photo-6 {
+        bottom: calc(7% + 114px);
+        height: 27%;
+    }
+    .memories-sheet-right .memory-photo-4,
+    .memories-sheet-right .memory-photo-5 { height: 30%; }
+}
+@media (max-width: 600px) {
+    .memories-sheet-right .memory-photo-6 { margin-bottom: -28px; }
+}

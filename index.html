@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OUR JOURNEY</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main id="app" class="app">
+        <section id="page-1" class="book-page active book-page-cover" data-page="1">
+            <div class="cover-wrap">
+                <div class="book-scene" aria-label="Our Journey book">
+                    <div class="book-cover" id="book-cover" role="button" tabindex="0" aria-label="Open Our Journey book">
+                        <div class="book-back"></div>
+                        <div class="book-pages-edge edge-top"></div>
+                        <div class="book-pages-edge edge-bottom"></div>
+                        <div class="book-pages-block"></div>
+                        <div class="book-spine"></div>
+                        <div class="cover-face">
+                            <div class="cover-inner">
+                        <span class="cover-small">A LITTLE BOOK ABOUT</span>
+                        <h1>OUR JOURNEY</h1>
+                        <span class="cover-line" aria-hidden="true"></span>
+                        <p>A story written by two people.</p>
+                                <span class="cover-heart" aria-hidden="true">♡</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="password-modal" id="password-modal" aria-hidden="true">
+                <div class="password-card" role="dialog" aria-modal="true" aria-labelledby="password-title">
+                    <button
+                        id="close-password"
+                        class="password-close"
+                        type="button"
+                        aria-label="Close password dialog"
+                    >
+                        ×
+                    </button>
+
+                    <span class="password-label">A PRIVATE STORY</span>
+                    <h2 id="password-title">This book is private.</h2>
+                    <p>Enter the password to open our journey.</p>
+
+                    <form id="password-form" novalidate>
+                        <input
+                            id="book-password"
+                            type="password"
+                            autocomplete="off"
+                            placeholder="Enter password..."
+                            aria-label="Book password"
+                        >
+                        <button type="submit" class="open-book-button">OPEN THE BOOK</button>
+                    </form>
+
+                    <p id="password-message" class="password-message" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <div class="book-opening" id="book-opening" aria-hidden="true">
+                <div class="opening-book">
+                    <div class="opening-page opening-left"></div>
+                    <div class="opening-page opening-right"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-2" class="book-page story-book-page" data-page="2" aria-hidden="true">
+            <div class="story-book-stage" aria-label="Our Story">
+                <div class="story-book-spread">
+                    <article class="story-sheet story-sheet-left">
+                        <div class="paper-inner story-intro">
+                            <div class="story-intro-content">
+                                <span class="paper-kicker">CHAPTER 01</span>
+                                <div class="paper-rule"></div>
+                                <h2>Our Story</h2>
+                                <p class="story-intro-lead">
+                                    A story that started with one moment, then grew through every year we shared.
+                                </p>
+
+                                <div class="story-counter-card">
+                                    <span class="counter-label">WE HAVE BEEN WRITING THIS STORY FOR</span>
+                                    <div class="story-counter" id="story-counter" aria-live="polite">
+                                        <div class="counter-unit"><strong id="counter-years">0</strong><span>Years</span></div>
+                                        <div class="counter-unit"><strong id="counter-months">0</strong><span>Months</span></div>
+                                        <div class="counter-unit"><strong id="counter-days">0</strong><span>Days</span></div>
+                                        <div class="counter-unit"><strong id="counter-hours">0</strong><span>Hours</span></div>
+                                        <div class="counter-unit"><strong id="counter-minutes">0</strong><span>Minutes</span></div>
+                                        <div class="counter-unit"><strong id="counter-seconds">0</strong><span>Seconds</span></div>
+                                    </div>
+                                </div>
+
+                                <p class="story-edit-note">
+                                    The date and memories are editable in <code>js/main.js</code>.
+                                </p>
+                            </div>
+                            <span class="paper-page-number">02</span>
+                        </div>
+                    </article>
+
+                    <article class="story-sheet story-sheet-right">
+                        <div class="paper-inner story-timeline-page">
+                            <div class="timeline-heading">
+                                <span class="paper-kicker">THE YEARS</span>
+                                <h3>From the beginning to now.</h3>
+                                <div class="paper-rule"></div>
+                            </div>
+
+                            <div class="story-timeline" id="story-timeline">
+                                <!-- Timeline is rendered from STORY_YEARS in js/main.js -->
+                            </div>
+
+                            <div class="story-continue">
+                                <button class="next-page paper-button" type="button">Continue to Our Memories</button>
+                            </div>
+                            <span class="paper-page-number">03</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-3" class="book-page memories-book-page" data-page="3" aria-hidden="true">
+            <div class="memories-book-stage" aria-label="Our Memories">
+                <div class="memories-book-spread">
+                    <article class="memories-sheet memories-sheet-left">
+                        <div class="paper-inner memories-page-inner">
+                            <div class="memories-gallery memories-gallery-left" aria-label="Memories 1 to 3">
+                                <button class="memory-photo memory-photo-1" type="button" data-memory-index="0" aria-label="Open memory 1">
+                                    <img src="assets/images/memory-01.jpg" alt="Memory 1">
+                                    <span class="photo-tape" aria-hidden="true"></span>
+                                </button>
+                                <button class="memory-photo memory-photo-2" type="button" data-memory-index="1" aria-label="Open memory 2">
+                                    <img src="assets/images/memory-02.jpg" alt="Memory 2">
+                                    <span class="photo-tape" aria-hidden="true"></span>
+                                </button>
+                                <button class="memory-photo memory-photo-3" type="button" data-memory-index="2" aria-label="Open memory 3">
+                                    <img src="assets/images/memory-03.jpg" alt="Memory 3">
+                                    <span class="photo-tape" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                            <span class="paper-page-number">04</span>
+                        </div>
+                    </article>
+
+                    <article class="memories-sheet memories-sheet-right">
+                        <div class="paper-inner memories-page-inner">
+                            <div class="memories-gallery memories-gallery-right" aria-label="Memories 4 to 6">
+                                <button class="memory-photo memory-photo-4" type="button" data-memory-index="3" aria-label="Open memory 4">
+                                    <img src="assets/images/memory-04.jpg" alt="Memory 4">
+                                    <span class="photo-tape" aria-hidden="true"></span>
+                                </button>
+                                <button class="memory-photo memory-photo-5" type="button" data-memory-index="4" aria-label="Open memory 5">
+                                    <img src="assets/images/memory-05.jpg" alt="Memory 5">
+                                    <span class="photo-tape" aria-hidden="true"></span>
+                                </button>
+                                <button class="memory-photo memory-photo-6" type="button" data-memory-index="5" aria-label="Open memory 6">
+                                    <img src="assets/images/memory-06.jpg" alt="Memory 6">
+                                    <span class="photo-tape" aria-hidden="true"></span>
+                                </button>
+                            </div>
+
+                            <div class="memories-caption">
+                                <span class="paper-kicker">CHAPTER 02</span>
+                                <h2>Our Memories</h2>
+                                <p>Little moments that became part of our story.</p>
+                            </div>
+
+                            <div class="memories-continue">
+                                <button class="next-page paper-button" type="button">Continue to Mini Game</button>
+                            </div>
+                            <span class="paper-page-number">05</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="page-4" class="book-page jigsaw-book-page" data-page="4" aria-hidden="true">
+            <div class="jigsaw-book-stage" aria-label="Jigsaw Mini Game">
+                <div class="jigsaw-book-spread">
+                    <article class="jigsaw-sheet jigsaw-sheet-left">
+                        <div class="paper-inner jigsaw-intro-page">
+                            <div class="jigsaw-intro-content">
+                                <span class="paper-kicker">CHAPTER 03</span>
+                                <div class="paper-rule"></div>
+                                <h2>A Little Game</h2>
+                                <p class="jigsaw-lead">Put the pieces back together and bring our memories to life.</p>
+
+                                <div class="jigsaw-score-card">
+                                    <span class="counter-label">OUR MEMORY SCORE</span>
+                                    <strong id="jigsaw-score">0 / 3</strong>
+                                    <span id="jigsaw-round-label">Round 1 of 3</span>
+                                </div>
+
+                                <p class="jigsaw-hint">Drag a piece into the matching space. On mobile, tap a piece, then tap its space.</p>
+                            </div>
+                            <span class="paper-page-number">06</span>
+                        </div>
+                    </article>
+
+                    <article class="jigsaw-sheet jigsaw-sheet-right">
+                        <div class="paper-inner jigsaw-game-page">
+                            <div class="jigsaw-game-header">
+                                <div>
+                                    <span class="paper-kicker">ROUND <span id="jigsaw-round-number">1</span> / 3</span>
+                                    <h3 id="jigsaw-title">Put us back together.</h3>
+                                </div>
+                                <div class="jigsaw-timer" aria-live="polite">
+                                    <span class="jigsaw-timer-icon">♡</span>
+                                    <strong id="jigsaw-timer">90</strong>
+                                    <span>sec</span>
+                                </div>
+                            </div>
+
+                            <div class="jigsaw-status" id="jigsaw-status" aria-live="polite">Find the six pieces and complete the picture.</div>
+
+                            <div class="jigsaw-layout">
+                                <div class="jigsaw-board-wrap">
+                                    <div class="jigsaw-board" id="jigsaw-board" aria-label="Jigsaw board">
+                                        <div class="jigsaw-slot" data-slot="0" role="button" tabindex="0" aria-label="Puzzle slot 1"></div>
+                                        <div class="jigsaw-slot" data-slot="1" role="button" tabindex="0" aria-label="Puzzle slot 2"></div>
+                                        <div class="jigsaw-slot" data-slot="2" role="button" tabindex="0" aria-label="Puzzle slot 3"></div>
+                                        <div class="jigsaw-slot" data-slot="3" role="button" tabindex="0" aria-label="Puzzle slot 4"></div>
+                                        <div class="jigsaw-slot" data-slot="4" role="button" tabindex="0" aria-label="Puzzle slot 5"></div>
+                                        <div class="jigsaw-slot" data-slot="5" role="button" tabindex="0" aria-label="Puzzle slot 6"></div>
+                                    </div>
+                                </div>
+
+                                <div class="jigsaw-tray" id="jigsaw-tray" aria-label="Puzzle pieces"></div>
+                            </div>
+
+                            <div class="jigsaw-complete-panel" id="jigsaw-complete-panel" aria-hidden="true">
+                                <span class="jigsaw-complete-icon">♡</span>
+                                <strong id="jigsaw-complete-title">Round complete!</strong>
+                                <span id="jigsaw-complete-message">You remembered every piece.</span>
+                                <button id="jigsaw-next-round" class="paper-button" type="button">Next Round</button>
+                            </div>
+
+                            <div class="jigsaw-final-panel" id="jigsaw-final-panel" aria-hidden="true">
+                                <span class="paper-kicker">OUR LITTLE GAME</span>
+                                <strong id="jigsaw-final-score">0 / 3</strong>
+                                <p id="jigsaw-final-message">You completed our memories.</p>
+                                <div class="jigsaw-final-hearts" aria-hidden="true">♡ ♡ ♡</div>
+                                <button class="next-page paper-button" type="button">Continue Our Journey</button>
+                            </div>
+                            <span class="paper-page-number">07</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-5" class="book-page little-things-book-page" data-page="5" aria-hidden="true">
+            <div class="little-things-stage" aria-label="Little Things two-player quiz">
+                <div class="little-things-spread">
+                    <article class="little-sheet little-sheet-left">
+                        <div class="paper-inner little-intro-page">
+                            <div class="little-intro-content">
+                                <span class="paper-kicker">CHAPTER 04</span>
+                                <div class="paper-rule"></div>
+                                <h2>Little Things</h2>
+                                <p class="little-lead">How well do two people remember the little things about each other?</p>
+
+                                <div class="little-score-card">
+                                    <span class="counter-label">PLAYER SCORES</span>
+                                    <div class="little-score-row"><strong id="little-player-score-name-1">Player 1</strong><b id="little-score">0 / 5</b></div>
+                                    <div class="little-score-row"><strong id="little-player-score-name-2">Player 2</strong><b id="little-score-2">0 / 5</b></div>
+                                    <span id="little-match-percent">0% · 0%</span>
+                                </div>
+
+                                <p class="little-hint">Two players. Two choices. Answer when you are ready — no need to answer at the same time.</p>
+                            </div>
+                            <span class="paper-page-number">08</span>
+                        </div>
+                    </article>
+
+                    <article class="little-sheet little-sheet-right">
+                        <div class="paper-inner little-game-page">
+                            <div class="little-game-header">
+                                <div>
+                                    <span class="paper-kicker">LITTLE THINGS</span>
+                                    <h3 id="little-game-title">How well do we match?</h3>
+                                </div>
+                                <div class="little-question-count" id="little-question-count">Setup</div>
+                            </div>
+
+                            <div class="little-game-body" id="little-game-body">
+                                <div class="little-setup" id="little-setup">
+                                    <p class="little-setup-copy">Choose your names and a color, then start the little game.</p>
+                                    <div class="little-player-setup-grid">
+                                        <div class="little-player-setup" data-player="1">
+                                            <span class="little-player-badge">PLAYER 1</span>
+                                            <input id="little-name-1" type="text" maxlength="18" placeholder="Player 1" autocomplete="off">
+                                            <div class="little-color-options" aria-label="Player 1 color">
+                                                <button type="button" class="little-color-choice is-selected" data-player="1" data-color="#d99aa1" aria-label="Pink" style="--choice-color:#d99aa1"></button>
+                                                <button type="button" class="little-color-choice" data-player="1" data-color="#91a9c7" aria-label="Blue" style="--choice-color:#91a9c7"></button>
+                                                <button type="button" class="little-color-choice" data-player="1" data-color="#a5b79d" aria-label="Sage" style="--choice-color:#a5b79d"></button>
+                                            </div>
+                                        </div>
+                                        <div class="little-player-setup" data-player="2">
+                                            <span class="little-player-badge">PLAYER 2</span>
+                                            <input id="little-name-2" type="text" maxlength="18" placeholder="Player 2" autocomplete="off">
+                                            <div class="little-color-options" aria-label="Player 2 color">
+                                                <button type="button" class="little-color-choice is-selected" data-player="2" data-color="#91a9c7" aria-label="Blue" style="--choice-color:#91a9c7"></button>
+                                                <button type="button" class="little-color-choice" data-player="2" data-color="#d99aa1" aria-label="Pink" style="--choice-color:#d99aa1"></button>
+                                                <button type="button" class="little-color-choice" data-player="2" data-color="#c7a27e" aria-label="Sand" style="--choice-color:#c7a27e"></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="paper-button little-start-button" id="little-start-button" type="button">Start the Little Game</button>
+                                </div>
+
+                                <div class="little-countdown" id="little-countdown" aria-live="polite" aria-hidden="true">
+                                    <span id="little-countdown-number">3</span>
+                                    <small>GET READY</small>
+                                </div>
+
+                                <div class="little-question-screen" id="little-question-screen" aria-hidden="true">
+                                    <div class="little-question-top">
+                                        <div class="little-timer-wrap">
+                                            <span>TIME</span>
+                                            <strong id="little-timer">20</strong>
+                                        </div>
+                                        <div class="little-question-text-wrap">
+                                            <span class="little-question-label" id="little-question-label">QUESTION 1</span>
+                                            <h4 id="little-question-text">Which place would we rather spend a day together?</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="little-player-status-row">
+                                        <div class="little-player-status" id="little-status-1">
+                                            <span class="little-status-dot"></span>
+                                            <strong id="little-status-name-1">Player 1</strong>
+                                            <span id="little-status-text-1">Still answering…</span>
+                                        </div>
+                                        <div class="little-player-status" id="little-status-2">
+                                            <span class="little-status-dot"></span>
+                                            <strong id="little-status-name-2">Player 2</strong>
+                                            <span id="little-status-text-2">Still answering…</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="little-answer-columns">
+                                        <div class="little-answer-card" id="little-answer-card-1">
+                                            <div class="little-answer-card-head">
+                                                <strong id="little-answer-name-1">Player 1</strong>
+                                                <span id="little-answer-state-1">Choose one</span>
+                                            </div>
+                                            <div class="little-answer-buttons" id="little-answer-buttons-1"></div>
+                                        </div>
+                                        <div class="little-answer-card" id="little-answer-card-2">
+                                            <div class="little-answer-card-head">
+                                                <strong id="little-answer-name-2">Player 2</strong>
+                                                <span id="little-answer-state-2">Choose one</span>
+                                            </div>
+                                            <div class="little-answer-buttons" id="little-answer-buttons-2"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="little-result-screen" id="little-result-screen" aria-hidden="true">
+                                    <span class="little-result-heart">♡</span>
+                                    <span class="little-question-label" id="little-result-label">QUESTION 1 RESULT</span>
+                                    <h4 id="little-result-title">A Match!</h4>
+                                    <p id="little-result-copy">You both chose the same answer.</p>
+                                    <div class="little-result-answers" id="little-result-answers"></div>
+                                    <button class="paper-button" id="little-next-button" type="button">Next Question</button>
+                                </div>
+
+                                <div class="little-final-screen" id="little-final-screen" aria-hidden="true">
+                                    <span class="little-result-heart">♡</span>
+                                    <span class="little-question-label">YOUR LITTLE THINGS RESULT</span>
+                                    <strong id="little-final-score">0 / 5</strong>
+                                    <h4 id="little-final-percent">0% · 0%</h4>
+                                    <p id="little-final-copy">Every little answer is part of your story.</p>
+                                    <button class="next-page paper-button" type="button">Continue Our Journey</button>
+                                </div>
+                            </div>
+                            <span class="paper-page-number">09</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-6" class="book-page letter-book-page" data-page="6" aria-hidden="true">
+            <div class="letter-spread">
+                <article class="letter-sheet letter-intro-page">
+                    <span class="letter-chapter">CHAPTER 05</span>
+                    <div class="letter-intro-content">
+                        <span class="letter-symbol" aria-hidden="true">♡</span>
+                        <h2>My Letter</h2>
+                        <p class="letter-lead">Some things are easier to write than to say.</p>
+                        <p class="letter-intro-copy">
+                            Before the story moves forward, there is one page I want you to keep.
+                            A quiet letter, written just for you.
+                        </p>
+                        <div class="letter-rule" aria-hidden="true"></div>
+                        <span class="letter-page-caption">A few words from my heart</span>
+                    </div>
+                    <span class="letter-page-number">06</span>
+                </article>
+
+                <article class="letter-sheet letter-main-page">
+                    <div class="letter-paper-inner">
+                        <div class="letter-meta">
+                            <span>OUR JOURNEY</span>
+                            <span>FOR YOU</span>
+                        </div>
+
+                        <div class="letter-body">
+                            <p class="letter-greeting">To Nadia ❤️</p>
+
+                            <p>
+                                Five years. It feels like we’ve been together for such a long time, and yet there are still so many memories waiting for us to create.
+                            </p>
+
+                            <p>
+                                We’ve been through so much together, through both good times and difficult ones. There were moments when we didn’t understand each other, when things weren’t easy, but somehow, we always found our way back by choosing to listen, understand, and make things right.
+                            </p>
+
+                            <p>
+                                We’ve become each other’s comfort, strength, and safe place. Someone to lean on when life gets heavy, someone to listen when the world feels lonely, and someone to share both the little moments and the biggest happiness with.
+                            </p>
+
+                            <p>
+                                Thank you for staying, for understanding, and for growing together with me. I may not always be perfect, but I hope we never stop choosing each other, no matter what life brings.
+                            </p>
+
+                            <p>
+                                Here’s to five beautiful years, and hopefully many more years of love, laughter, and memories together.
+                            </p>
+
+                            <p>
+                                I’m glad it’s you. Always. ❤️
+                            </p>
+                        </div>
+
+                        <div class="letter-footer-note">Written especially for this journey ♡</div>
+                    </div>
+                    <button class="next-page letter-continue" type="button">Continue Our Journey</button>
+                    <span class="letter-page-number">07</span>
+                </article>
+            </div>
+        </section>
+
+        <section id="page-7" class="book-page final-surprise-book-page" data-page="7" aria-hidden="true">
+            <div class="final-surprise-spread">
+                <article class="final-surprise-sheet final-journey-page">
+                    <span class="final-chapter">CHAPTER 06</span>
+                    <div class="final-journey-content">
+                        <span class="final-heart" aria-hidden="true">♡</span>
+                        <h2>Our Journey</h2>
+                        <p class="final-journey-lead">
+                            Every page brought us here.
+                        </p>
+                        <p>
+                            ນີ້ອາດຈະເປັນຂອງຂວັນເລັກໆນ້ອຍ ແຕ່ມັນລ້ວນອອກມາຈາກໃຈ ທຸກໆພາບແລະທຸກmoment ເປັນຊ່ວງເວລາທີ່ມີຄວາມສຸກທີ່ສຸດ
+                        </p>
+                        <p>
+                            ນີ້ອາດຈະເປັນຂອງຂວັນເລັກໆນ້ອຍ ແຕ່ມັນລ້ວນອອກມາຈາກໃຈ ທຸກໆພາບແລະທຸກmoment ເປັນຊ່ວງເວລາທີ່ມີຄວາມສຸກທີ່ສຸດ
+                        </p>
+                        <div class="final-rule" aria-hidden="true"></div>
+                        <span class="final-caption">The last page of this little book</span>
+                    </div>
+                    <span class="final-page-number">06</span>
+                </article>
+
+                <article class="final-surprise-sheet final-gift-page">
+                    <div class="final-gift-scene" id="final-gift-scene">
+                        <button
+                            class="gift-box"
+                            id="gift-box"
+                            type="button"
+                            aria-label="Open the surprise gift"
+                            aria-expanded="false"
+                        >
+                            <span class="gift-lid" aria-hidden="true"></span>
+                            <span class="gift-body" aria-hidden="true"></span>
+                            <span class="gift-ribbon gift-ribbon-vertical" aria-hidden="true"></span>
+                            <span class="gift-ribbon gift-ribbon-horizontal" aria-hidden="true"></span>
+                            <span class="gift-bow gift-bow-left" aria-hidden="true"></span>
+                            <span class="gift-bow gift-bow-right" aria-hidden="true"></span>
+                        </button>
+                        <p class="gift-hint" id="gift-hint">A little surprise for you... ♡</p>
+                    </div>
+
+                    <div class="final-reveal" id="final-reveal" aria-hidden="true">
+                        <div class="final-photo-frame">
+                            <img
+                                src="assets/images/final-surprise.jpg"
+                                alt="A memory from our journey"
+                            >
+                        </div>
+                        <div class="anniversary-message">
+                            <span>HAPPY ANNIVERSARY</span>
+                            <strong>5 YEARS</strong>
+                            <small>♡</small>
+                        </div>
+                    </div>
+
+                    <button id="final-restart-button" class="final-restart" type="button">↻ Restart</button>
+                    <span class="final-page-number">07</span>
+                </article>
+            </div>
+        </section>
+
+            <div class="memory-modal" id="memory-modal" aria-hidden="true">
+                <div class="memory-modal-backdrop" data-close-memory></div>
+                <article class="memory-modal-card" role="dialog" aria-modal="true" aria-label="Memory photo">
+                    <button class="memory-modal-close" id="memory-modal-close" type="button" aria-label="Close photo">×</button>
+                    <div class="memory-modal-image-wrap">
+                        <img id="memory-modal-image" src="assets/images/memory-01.jpg" alt="">
+                    </div>
+                </article>
+            </div>
+
+        <div class="music-control" id="music-control">
+            <button
+                id="music-toggle"
+                class="music-toggle"
+                type="button"
+                aria-label="Play background music"
+                aria-pressed="false"
+            >
+                <span id="music-icon" aria-hidden="true">♫</span>
+            </button>
+
+            <div class="volume-panel" id="volume-panel">
+                <button
+                    id="mute-button"
+                    class="mute-button"
+                    type="button"
+                    aria-label="Mute background music"
+                    aria-pressed="false"
+                >
+                    🔊
+                </button>
+                <input
+                    id="volume-slider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.2"
+                    aria-label="Music volume"
+                >
+            </div>
+        </div>
+
+        <audio id="background-music" preload="auto" loop>
+            <source src="assets/audio/background-music.mp3" type="audio/mpeg">
+        </audio>
+
+        <div class="page-indicator" aria-live="polite">
+            <span id="current-page">1</span> / 7
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
